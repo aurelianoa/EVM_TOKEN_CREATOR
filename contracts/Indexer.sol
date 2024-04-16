@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.24;
+
+import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
+
+contract Indexer is Authorized {
+
+   struct Project {
+        address owner;
+        address [] contracts;
+   }
+
+   mapping(bytes32 => Project) public projects;
+   mapping(address => bytes32) public projectIndex; /// hepler to get registered projects
+
+    //errors
+    error ProjectContractAlreadyRegistered();
+    error ProjectIndexAlreadyRegistered();
+    
+    constructor() {}
+    /// 
+    /// @param _projectId bytes32 projectId
+    /// @param _owner the owner of the project
+    /// @param _contract the contract address
+    function registerProject(bytes32 _projectId, address _owner, address _contract) public onlyAuthorizedOperator {
+        if(isProjectIndexRegistered(_projectId)) revert ProjectIndexAlreadyRegistered();
+        if(isProjectRegistered(_contract)) revert ProjectContractAlreadyRegistered();
+    
+        address[] storage contracts = projects[_projectId].contracts;
+        contracts.push(_contract);
+        Project memory project = Project(
+            _owner,
+            contracts
+        );
+        projects[_projectId] = project;
+        projectIndex[_contract] = _projectId;
+    }
+
+    /// Check if the project is registered
+    /// @param _projectAddress address of the project
+    /// @return bool if the proyect is aleady registered
+    function isProjectRegistered(address _projectAddress) public view returns(bool) {
+        return projects[projectIndex[_projectAddress]].owner != address(0);
+    }
+    /// Check if the ProjectIndex is registered
+    /// @param _projectId bytes32 projectId
+    /// @return bool if the proyect is aleady registered
+    function isProjectIndexRegistered(bytes32 _projectId) public view returns(bool) {
+        return projects[_projectId].owner != address(0);
+    }
+    
+    /// @param _projectAddress address of the project
+    function getProjectOwner(address _projectAddress) public view returns(bool) {
+        return projects[projectIndex[_projectAddress]].owner != address(0);
+    }
+    /// 
+    /// @param _projectAddress address of the project
+    /// @return address the owner of the project
+    /// @return address[] the contracts of the project
+    function getProjectInfoByProjectAddress(address _projectAddress) public view returns(address, address[] memory) {
+        Project memory project = projects[projectIndex[_projectAddress]];
+        return (project.owner, project.contracts);
+    }
+    /// 
+    /// @param _projectId bytes32 projectId
+    /// @return address the owner of the project
+    /// @return address[] the contracts of the project 
+    function getProjectInfoByIndex(bytes32 _projectId) public view returns(address, address[] memory) {
+        Project memory project = projects[_projectId];
+        return (project.owner, project.contracts);
+    }
+
+}
