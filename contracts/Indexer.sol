@@ -5,9 +5,14 @@ import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 
 contract Indexer is Authorized {
 
+    struct Contract {
+        address contractAddress;
+        string contracType;
+    }
+
    struct Project {
         address owner;
-        address [] contracts;
+        Contract [] contracts;
    }
 
    mapping(bytes32 => Project) public projects;
@@ -22,17 +27,17 @@ contract Indexer is Authorized {
     /// @param _projectId bytes32 projectId
     /// @param _owner the owner of the project
     /// @param _contract the contract address
-    function registerProject(bytes32 _projectId, address _owner, address _contract) public onlyAuthorizedOperator {
+    function registerProject(bytes32 _projectId, address _owner, address _contract, string memory _contractType) public onlyAuthorizedOperator {
         if(isProjectIndexRegistered(_projectId)) revert ProjectIndexAlreadyRegistered();
         if(isProjectRegistered(_contract)) revert ProjectContractAlreadyRegistered();
-    
-        address[] storage contracts = projects[_projectId].contracts;
-        contracts.push(_contract);
-        Project memory project = Project(
-            _owner,
-            contracts
+        
+        Contract memory _contractInfo = Contract(
+            _contract,
+            _contractType
         );
-        projects[_projectId] = project;
+        projects[_projectId].contracts.push(_contractInfo);
+        projects[_projectId].owner = _owner;
+        
         projectIndex[_contract] = _projectId;
     }
 
@@ -57,7 +62,7 @@ contract Indexer is Authorized {
     /// @param _projectAddress address of the project
     /// @return address the owner of the project
     /// @return address[] the contracts of the project
-    function getProjectInfoByProjectAddress(address _projectAddress) public view returns(address, address[] memory) {
+    function getProjectInfoByProjectAddress(address _projectAddress) public view returns(address, Contract[] memory) {
         Project memory project = projects[projectIndex[_projectAddress]];
         return (project.owner, project.contracts);
     }
@@ -65,7 +70,7 @@ contract Indexer is Authorized {
     /// @param _projectId bytes32 projectId
     /// @return address the owner of the project
     /// @return address[] the contracts of the project 
-    function getProjectInfoByIndex(bytes32 _projectId) public view returns(address, address[] memory) {
+    function getProjectInfoByIndex(bytes32 _projectId) public view returns(address, Contract[] memory) {
         Project memory project = projects[_projectId];
         return (project.owner, project.contracts);
     }

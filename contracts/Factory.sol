@@ -15,11 +15,12 @@ contract Factory is Authorized {
     /// Deploys any contract and registers in the Indexer
     /// @param _projectId bytes32 projectId
     /// @param _owner the owner of the project
-    /// @param byteCode the contract bytecode
-    function deployContract(bytes32 _projectId, address _owner, bytes calldata byteCode) public {       
-        address resultedAddress = Create2.computeAddress(_projectId, keccak256(byteCode));
-        Indexer(indexer).registerProject(_projectId, _owner, resultedAddress);
-        address _contract = Create2.deploy(0, _projectId, byteCode);
+    /// @param _byteCode the contract bytecode
+    /// @param _type the contract type
+    function deployContract(bytes32 _projectId, address _owner, bytes calldata _byteCode, string memory _type) public {       
+        address resultedAddress = Create2.computeAddress(_projectId, keccak256(_byteCode));
+        Indexer(indexer).registerProject(_projectId, _owner, resultedAddress, _type);
+        address _contract = Create2.deploy(0, _projectId, _byteCode);
         require(_contract == resultedAddress, "Contract address mismatch");
     }
 }

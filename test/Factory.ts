@@ -1,0 +1,102 @@
+import { expect } from "chai";
+import { ethers } from "hardhat";
+import { Signer } from "ethers";
+
+
+import {
+    Factory,
+    Indexer,
+    ERC20Mock,
+    ERC20Mock__factory,
+    ERC20MockNoArgs__factory
+} from "../typechain-types";
+import exp from "constants";
+
+describe("Factory", function () {
+    let owner: Signer;
+    let factory: Factory;
+    let indexer: Indexer;
+    let tokenContract: ERC20Mock;
+    let tokenCreattor: Signer;
+    let ownerAddress: string;
+    let tokenCreatorAddress: string;
+    let indexerAddress: string;
+    let tokenAddress: string;
+    let factoryAddress: string;
+    
+    
+    const AddressOffset = '000000000000000000000000';
+    const addressZero = ethers.ZeroAddress;
+
+    beforeEach(async function () {
+        [owner, tokenCreattor] = await ethers.getSigners();
+        ownerAddress = await owner.getAddress();
+        tokenCreatorAddress = await tokenCreattor.getAddress();
+
+        const Indexer = await ethers.getContractFactory("Indexer");
+        indexer = await Indexer.deploy();
+        indexerAddress = await indexer.getAddress();
+        const Factory = await ethers.getContractFactory("Factory");
+        factory = await Factory.deploy(indexerAddress);
+        factoryAddress = await factory.getAddress();
+        await indexer.setAuthorizedOperator(factoryAddress, true);
+        
+    });
+    describe("Deploy ERC20", function () {
+        it("Should deploy the same calculated address", async function () {
+            const random = "MyProject2024!"
+            const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+            const ERC20ByteCodeWithArgs = ERC20MockNoArgs__factory.bytecode;
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+            const calculatedAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+            const contractCreated = await indexer.getProjectInfoByIndex(salt);
+            expect(contractCreated[1][0][0]).to.be.equal(calculatedAddress);
+        });
+        it("Should deploy the same calculated address with args", async function () {
+            const random = "MyAnotherProject2024!"
+            const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+            const tokenName = "MyToken";
+            const tokenSymbol = "MTK";
+            const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
+            const ERC20ByteCode = ERC20Mock__factory.bytecode;
+            const ERC20ByteCodeWithArgs = 
+                ERC20ByteCode + 
+                abiCoder.encode(["string", "string", "address"], [tokenName, tokenSymbol, tokenCreatorAddress]).slice(2);
+
+    
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+            const calculatedAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+            const contractCreated = await indexer.getProjectInfoByIndex(salt);
+            expect(contractCreated[1][0][0]).to.be.equal(calculatedAddress);
+        });
+    });
+    describe("ERC20 Ownership and Balance", function () {
+        beforeEach(async function () {
+            const random = "MyAnotherProject2024!"
+            const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+            const tokenName = "MyToken";
+            const tokenSymbol = "MTK";
+            const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
+            const ERC20ByteCode = ERC20Mock__factory.bytecode;
+            const ERC20ByteCodeWithArgs = 
+                ERC20ByteCode + 
+                abiCoder.encode(["string", "string", "address"], [tokenName, tokenSymbol, tokenCreatorAddress]).slice(2);
+
+    
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+            tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+        });
+        it("should have the correct owner", async function () {
+            const ERC20Mock = await ethers.getContractFactory("ERC20Mock");
+            tokenContract = ERC20Mock.attach(tokenAddress) as ERC20Mock;
+            const regiteredOwnerAddress = await tokenContract.owner();
+            expect(regiteredOwnerAddress).to.be.equal(tokenCreatorAddress);
+        });
+        it("should have the correct balance", async function () {
+            const ERC20Mock = await ethers.getContractFactory("ERC20Mock");
+            tokenContract = ERC20Mock.attach(tokenAddress) as ERC20Mock;
+            const balance = await tokenContract.balanceOf(tokenCreatorAddress);
+            expect(balance).to.be.equal(ethers.parseEther("1000000"));
+        });
+    });
+});
