@@ -99,4 +99,40 @@ describe("Factory", function () {
             expect(balance).to.be.equal(ethers.parseEther("1000000"));
         });
     });
+    describe("Edge Cases", function () {
+        it("Should fail if the contract is already deployed whithin the same index", async function () {
+            const random = "MyAnotherProject2024!"
+            const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+            const tokenName = "MyToken";
+            const tokenSymbol = "MTK";
+            const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
+            const ERC20ByteCode = ERC20Mock__factory.bytecode;
+            const ERC20ByteCodeWithArgs = 
+                ERC20ByteCode + 
+                abiCoder.encode(["string", "string", "address"], [tokenName, tokenSymbol, tokenCreatorAddress]).slice(2);
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+
+            await expect(factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20")).to.be.revertedWithCustomError(indexer, "ProjectIndexAlreadyRegistered");
+            
+        });
+        it("Should fail if the contract is already deployed", async function () {
+            /// The Owner registers the contract
+            const random = "MyAnotherProject2024!"
+            const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+            const tokenName = "MyToken";
+            const tokenSymbol = "MTK";
+            const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
+            const ERC20ByteCode = ERC20Mock__factory.bytecode;
+            const ERC20ByteCodeWithArgs = 
+                ERC20ByteCode + 
+                abiCoder.encode(["string", "string", "address"], [tokenName, tokenSymbol, tokenCreatorAddress]).slice(2);
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+            /// get the address
+            const contractAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+            /// try to register the same contract directly with a different index
+            const random2 = "AdminProject2024!"
+            const salt2 =  ethers.solidityPackedKeccak256(['string'], [random2]);
+            await expect(indexer.registerProject(salt2, tokenCreatorAddress, contractAddress, "ERC20")).to.be.revertedWithCustomError(indexer, "ProjectContractAlreadyRegistered");
+        });
+    });
 });
