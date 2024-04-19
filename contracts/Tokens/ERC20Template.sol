@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.24;
+/**
+* ERC20Template contract
+*/
+
+/// @author Smithii
+
+import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import { ERC20Burnable } from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
+import { Pausable } from "@openzeppelin/contracts/utils/Pausable.sol";
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
+
+contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
+
+    uint256 public constant DECIMALS = 1 * 10 ** 18;
+    uint256 public initialSupply = 0;
+    uint256 public taxFee = 0; // 0 - 100 % tax fee
+    address public taxAddress = address(0);
+
+    mapping (address => bool) public blackList;
+    mapping (address => bool) public noTaxable;
+
+    /// Errors
+
+    error InvalidInitialSupply();
+    error InvalidTaxFee();
+    error BlacklistedAddress(address _address);
+
+
+    constructor(
+        string memory name,
+        string memory symbol,
+        address owner,
+        uint256 _initialSupply,
+        uint256 _taxFee,
+        address _taxAddress
+    ) ERC20(name, symbol)
+        Ownable(owner) {
+            if(_initialSupply <= 0) revert InvalidInitialSupply();
+            if(_taxFee > 20) revert InvalidTaxFee();
+
+            initialSupply = _initialSupply * DECIMALS;
+            taxFee = _taxFee;
+            taxAddress = _taxAddress;
+            setTaxable(owner, true);
+            _mint(owner, initialSupply);
+    }
+    /// Exclude the address from the tax
+    /// @param _address the target address
+    /// @param _taxable is the address not taxable
+    function setTaxable(address _address, bool _taxable) public onlyOwner {
+        noTaxable[_address] = _taxable;
+    }
+    /// BLacklist the address
+    /// @param _address the target address
+    /// @param _blackList is in the black list
+    function setBlackList(address _address, bool _blackList) public onlyOwner {
+        blackList[_address] = _blackList;
+    }
+    /// Address to receive the tax
+    /// @param _taxAddress the address to receive the tax
+    function setTaxAddress(address _taxAddress) public onlyOwner {
+        taxAddress = _taxAddress;
+    }
+    /// @inheritdoc ERC20
+    function _transfer(
+        address sender,
+        address recipient,
+        uint256 amount
+    ) internal virtual override whenNotPaused {
+        /// @dev the tx is charged based on the sender  
+        if(blackList[sender]) revert BlacklistedAddress(sender);
+        if(blackList[recipient]) revert BlacklistedAddress(recipient);
+        uint tax = 0;
+        if(!noTaxable[sender]) {
+            tax = (amount / 100) * taxFee; // % tax
+            super._transfer(sender, taxAddress, tax);
+        }
+        super._transfer(sender, recipient, amount - tax);
+    }
+}

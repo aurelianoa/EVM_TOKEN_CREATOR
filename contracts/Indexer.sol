@@ -9,17 +9,17 @@ pragma solidity ^0.8.24;
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 
 contract Indexer is Authorized {
-
+    /// Structs
     struct Contract {
         address contractAddress;
         string contracType;
     }
-
     struct Project {
             address owner;
             Contract [] contracts;
     }
 
+    /// Mappings
     mapping(bytes32 => Project) public projects;
     mapping(address => bytes32) public projectIndex; /// hepler to get registered projects
 
@@ -32,6 +32,7 @@ contract Indexer is Authorized {
 
     
     constructor() {}
+
     /// 
     /// @param _projectId bytes32 projectId
     /// @param _owner the owner of the project
