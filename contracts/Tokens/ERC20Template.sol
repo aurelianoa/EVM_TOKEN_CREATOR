@@ -32,9 +32,9 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
         string memory name,
         string memory symbol,
         address owner,
+        address _taxAddress,
         uint256 _initialSupply,
-        uint256 _taxFee,
-        address _taxAddress
+        uint256 _taxFee
     ) ERC20(name, symbol)
         Ownable(owner) {
             if(_initialSupply <= 0) revert InvalidInitialSupply();
@@ -43,13 +43,15 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
             initialSupply = _initialSupply * DECIMALS;
             taxFee = _taxFee;
             taxAddress = _taxAddress;
-            setTaxable(owner, true);
+            noTaxable[owner] = true;
+            noTaxable[address(0)] = true;
             _mint(owner, initialSupply);
+            
     }
     /// Exclude the address from the tax
     /// @param _address the target address
     /// @param _taxable is the address not taxable
-    function setTaxable(address _address, bool _taxable) public onlyOwner {
+    function setNotTaxable(address _address, bool _taxable) public onlyOwner {
         noTaxable[_address] = _taxable;
     }
     /// BLacklist the address
@@ -64,7 +66,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
         taxAddress = _taxAddress;
     }
     /// @inheritdoc ERC20
-    function _transfer(
+    function _update(
         address sender,
         address recipient,
         uint256 amount
@@ -75,8 +77,8 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
         uint tax = 0;
         if(!noTaxable[sender]) {
             tax = (amount / 100) * taxFee; // % tax
-            super._transfer(sender, taxAddress, tax);
+            super._update(sender, taxAddress, tax);
         }
-        super._transfer(sender, recipient, amount - tax);
+        super._update(sender, recipient, amount - tax);
     }
 }

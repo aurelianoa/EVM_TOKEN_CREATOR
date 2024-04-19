@@ -41,9 +41,9 @@ describe("Factory", function () {
         it("Should deploy the same calculated address", async function () {
             const random = "MyProject2024!"
             const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
-            const ERC20ByteCodeWithArgs = ERC20MockNoArgs__factory.bytecode;
-            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
-            const calculatedAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+            const ERC20ByteCode = ERC20MockNoArgs__factory.bytecode;
+            await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCode, "ERC20");
+            const calculatedAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCode]));
             const contractCreated = await indexer.getProjectInfoByIndex(salt);
             expect(contractCreated[1][0][0]).to.be.equal(calculatedAddress);
         });
