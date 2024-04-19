@@ -10,7 +10,6 @@ import {
     ERC20Mock__factory,
     ERC20MockNoArgs__factory
 } from "../typechain-types";
-import exp from "constants";
 
 describe("Factory", function () {
     let owner: Signer;
@@ -24,10 +23,6 @@ describe("Factory", function () {
     let tokenAddress: string;
     let factoryAddress: string;
     
-    
-    const AddressOffset = '000000000000000000000000';
-    const addressZero = ethers.ZeroAddress;
-
     beforeEach(async function () {
         [owner, tokenCreattor] = await ethers.getSigners();
         ownerAddress = await owner.getAddress();

@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
+/*
+* Indexer contract 
+* This contract is used to index the projects and contracts deployed by the Factory contract
+*/
+/// @author Smithii
 
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 
@@ -10,17 +15,21 @@ contract Indexer is Authorized {
         string contracType;
     }
 
-   struct Project {
-        address owner;
-        Contract [] contracts;
-   }
+    struct Project {
+            address owner;
+            Contract [] contracts;
+    }
 
-   mapping(bytes32 => Project) public projects;
-   mapping(address => bytes32) public projectIndex; /// hepler to get registered projects
+    mapping(bytes32 => Project) public projects;
+    mapping(address => bytes32) public projectIndex; /// hepler to get registered projects
 
-    //errors
+    /// Errors
     error ProjectContractAlreadyRegistered();
     error ProjectIndexAlreadyRegistered();
+
+    /// Events
+    event ProjectRegistered(bytes32 projectId, address owner, address contractAddress, string contractType);
+
     
     constructor() {}
     /// 
@@ -37,8 +46,9 @@ contract Indexer is Authorized {
         );
         projects[_projectId].contracts.push(_contractInfo);
         projects[_projectId].owner = _owner;
-        
+
         projectIndex[_contract] = _projectId;
+        emit ProjectRegistered(_projectId, _owner, _contract, _contractType);
     }
 
     /// Check if the project is registered

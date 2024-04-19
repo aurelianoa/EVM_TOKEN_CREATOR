@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
+/*
+* Factory contract 
+* This contract is used to deploy smart contracts and register them in the Indexer contract
+*/
+/// @author Smithii
 
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 import { Indexer } from "./Indexer.sol";
