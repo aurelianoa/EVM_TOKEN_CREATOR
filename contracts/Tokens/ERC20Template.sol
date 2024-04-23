@@ -17,7 +17,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
     uint256 public initialSupply = 0;
     uint256 public taxFee = 0; // 0 - 100 % tax fee
     address public taxAddress = address(0);
-    bool public airdropMode = true; 
+    bool public isAirdrop = true; 
 
     mapping (address => bool) public blackList;
     mapping (address => bool) public noTaxable;
@@ -32,44 +32,44 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
     constructor(
         string memory name,
         string memory symbol,
-        address owner,
+        address _owner,
         address _taxAddress,
         uint256 _initialSupply,
         uint256 _taxFee
     ) ERC20(name, symbol)
-        Ownable(owner) {
+        Ownable(_owner) {
             if(_initialSupply <= 0) revert InvalidInitialSupply();
             if(_taxFee > 20) revert InvalidTaxFee();
 
             initialSupply = _initialSupply * DECIMALS;
             taxFee = _taxFee;
             taxAddress = _taxAddress;
-            noTaxable[owner] = true;
+            noTaxable[_owner] = true;
             noTaxable[address(0)] = true;
-            _mint(owner, initialSupply);
+            _mint(_owner, initialSupply);
             
     }
     /// Exclude the address from the tax
     /// @param _address the target address
     /// @param _taxable is the address not taxable
-    function setNotTaxable(address _address, bool _taxable) public onlyOwner {
+    function setNotTaxable(address _address, bool _taxable) external onlyOwner {
         noTaxable[_address] = _taxable;
     }
     /// BLacklist the address
     /// @param _address the target address
     /// @param _blackList is in the black list
-    function setBlackList(address _address, bool _blackList) public onlyOwner {
+    function setBlackList(address _address, bool _blackList) external onlyOwner {
         blackList[_address] = _blackList;
     }
     /// Address to receive the tax
     /// @param _taxAddress the address to receive the tax
-    function setTaxAddress(address _taxAddress) public onlyOwner {
+    function setTaxAddress(address _taxAddress) external onlyOwner {
         taxAddress = _taxAddress;
     }
-    /// set Airdrope mode to false
+    /// relesae the airdrop mode
     /// @dev set the airdrop mode to false only once
-    function releaseAirdropMode() public onlyOwner {
-        airdropMode = false;
+    function releaseAirdropMode() external onlyOwner {
+        isAirdrop = false;
     }
     /// @inheritdoc ERC20
     function _update(
@@ -77,8 +77,8 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
         address recipient,
         uint256 amount
     ) internal virtual override whenNotPaused {
-        if(airdropMode) {
-            if(sender != owner()) revert("Airdrop mode is enabled");
+        if(isAirdrop) {
+            if(!noTaxable[sender]) revert("Airdrop mode is enabled");
         }
         /// @dev the tx is charged based on the sender  
         if(blackList[sender]) revert BlacklistedAddress(sender);

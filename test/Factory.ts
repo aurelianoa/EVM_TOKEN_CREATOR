@@ -6,6 +6,7 @@ import { Signer } from "ethers";
 import {
     Factory,
     Indexer,
+    Payments,
     ERC20Mock,
     ERC20Mock__factory,
     ERC20MockNoArgs__factory
@@ -15,6 +16,7 @@ describe("Factory", function () {
     let owner: Signer;
     let factory: Factory;
     let indexer: Indexer;
+    let payments: Payments;
     let tokenContract: ERC20Mock;
     let tokenCreattor: Signer;
     let ownerAddress: string;
@@ -22,6 +24,7 @@ describe("Factory", function () {
     let indexerAddress: string;
     let tokenAddress: string;
     let factoryAddress: string;
+    let paymentsAdress: string;
     
     beforeEach(async function () {
         [owner, tokenCreattor] = await ethers.getSigners();
@@ -31,8 +34,11 @@ describe("Factory", function () {
         const Indexer = await ethers.getContractFactory("Indexer");
         indexer = await Indexer.deploy();
         indexerAddress = await indexer.getAddress();
+        const paymentsFactory = await ethers.getContractFactory("Payments");
+        payments = await paymentsFactory.deploy(ownerAddress);
+        paymentsAdress = await payments.getAddress();
         const Factory = await ethers.getContractFactory("Factory");
-        factory = await Factory.deploy(indexerAddress);
+        factory = await Factory.deploy(indexerAddress, paymentsAdress);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         

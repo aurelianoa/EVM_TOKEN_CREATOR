@@ -6,13 +6,15 @@ import { Signer } from "ethers";
 import {
     Factory,
     Indexer,
+    Payments,
     ERC20Template,
     ERC20Template__factory,
 } from "../typechain-types";
 
-describe.only("ERC20 Token", function () {
+describe("ERC20 Token", function () {
     let owner: Signer;
     let tokenCreator: Signer;
+    let payments: Payments;
     let receiver: Signer;
     let receiver2: Signer;
     let taxReceiver: Signer;
@@ -27,6 +29,7 @@ describe.only("ERC20 Token", function () {
     let indexerAddress: string;
     let tokenAddress: string;
     let factoryAddress: string;
+    let paymentsAdress: string;
     const random = "MyToken"
     const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
     const tokenName = "MyToken";
@@ -46,7 +49,10 @@ describe.only("ERC20 Token", function () {
         indexer = await Indexer.deploy();
         indexerAddress = await indexer.getAddress();
         const Factory = await ethers.getContractFactory("Factory");
-        factory = await Factory.deploy(indexerAddress);
+        const paymentsFactory = await ethers.getContractFactory("Payments");
+        payments = await paymentsFactory.deploy(ownerAddress);
+        paymentsAdress = await payments.getAddress();
+        factory = await Factory.deploy(indexerAddress, paymentsAdress);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         // Deploy ERC20 Template
@@ -84,11 +90,12 @@ describe.only("ERC20 Token", function () {
         expect(balance).to.be.equal(ethers.parseEther("1000000"));
     });
     describe("Tax on Transfer", function () {
-        it("should charge the correct tax", async function () {
+        it("Should charge the correct tax", async function () {
             const amount = 100 * 10 ** 18; /// 1000 tokens
             await tokenContract.connect(tokenCreator).transfer(receiverAddress, ethers.parseEther("1000"));
             const balance = await tokenContract.balanceOf(receiverAddress);
             expect(balance).to.be.equal(ethers.parseEther("1000"));
+            await tokenContract.connect(tokenCreator).releaseAirdropMode();
             await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("100"));
             const balance2 = await tokenContract.balanceOf(receiver2Address);
             const taxAmount = amount * tax / 100;
