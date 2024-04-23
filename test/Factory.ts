@@ -14,6 +14,7 @@ import {
 
 describe("Factory", function () {
     let owner: Signer;
+    let tokenCreator: Signer;
     let factory: Factory;
     let indexer: Indexer;
     let payments: Payments;
@@ -24,21 +25,21 @@ describe("Factory", function () {
     let indexerAddress: string;
     let tokenAddress: string;
     let factoryAddress: string;
-    let paymentsAdress: string;
+    let paymentsAddress: string;
     
     beforeEach(async function () {
-        [owner, tokenCreattor] = await ethers.getSigners();
+        [owner, tokenCreator] = await ethers.getSigners();
         ownerAddress = await owner.getAddress();
-        tokenCreatorAddress = await tokenCreattor.getAddress();
+        tokenCreatorAddress = await tokenCreator.getAddress();
 
         const Indexer = await ethers.getContractFactory("Indexer");
         indexer = await Indexer.deploy();
         indexerAddress = await indexer.getAddress();
         const paymentsFactory = await ethers.getContractFactory("Payments");
         payments = await paymentsFactory.deploy(ownerAddress);
-        paymentsAdress = await payments.getAddress();
+        paymentsAddress = await payments.getAddress();
         const Factory = await ethers.getContractFactory("Factory");
-        factory = await Factory.deploy(indexerAddress, paymentsAdress);
+        factory = await Factory.deploy(indexerAddress, paymentsAddress);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         

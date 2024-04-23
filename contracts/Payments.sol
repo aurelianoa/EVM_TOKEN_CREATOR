@@ -7,7 +7,6 @@ contract Payments is Ownable, ReentrancyGuard {
 
     struct Service {
         bytes32 serviceId;
-        string name;
         uint256 price;
         bool active;
     }
@@ -39,12 +38,12 @@ contract Payments is Ownable, ReentrancyGuard {
 
     constructor(address _owner) Ownable(_owner) {}
 
-    function addService(bytes32 _serviceId, string memory _name, uint256 _price) public onlyOwner {
-        services[_serviceId] = Service(_serviceId, _name, _price, false);
+    function addService(bytes32 _serviceId, uint256 _price) public onlyOwner {
+        services[_serviceId] = Service(_serviceId, _price, false);
     }
 
-    function setService(bytes32 _serviceId, bool active) public onlyOwner {
-        services[_serviceId].active = active;
+    function setService(bytes32 _serviceId, bool _active) public onlyOwner {
+        services[_serviceId].active = _active;
     }
 
     /// function payService by projectId and contract address

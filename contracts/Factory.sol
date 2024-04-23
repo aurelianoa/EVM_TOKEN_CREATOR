@@ -50,6 +50,6 @@ contract Factory is Authorized {
     function deployContractAndPay(bytes32 _projectId, address _owner, bytes calldata _byteCode, string memory _type) external payable {
         address deployedContract = _deployContract(_projectId, _owner, _byteCode, _type);
         bytes32 _serviceId = keccak256(abi.encodePacked(feeName));
-        Payments(payments).payService(_projectId, deployedContract, _serviceId);
+        Payments(payments).payService{value:msg.value}(_projectId, deployedContract, _serviceId);
     }
 }
