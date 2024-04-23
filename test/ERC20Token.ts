@@ -78,8 +78,8 @@ describe("ERC20 Token", function () {
                 ]).slice(2);
         await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
-        const ERC20Mock = await ethers.getContractFactory("ERC20Mock");
-        tokenContract = ERC20Mock.attach(tokenAddress) as ERC20Template;
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
     });
     it("should have the correct owner", async function () {
         const regiteredOwnerAddress = await tokenContract.owner();
