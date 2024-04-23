@@ -17,6 +17,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
     uint256 public initialSupply = 0;
     uint256 public taxFee = 0; // 0 - 100 % tax fee
     address public taxAddress = address(0);
+    bool public airdropMode = true; 
 
     mapping (address => bool) public blackList;
     mapping (address => bool) public noTaxable;
@@ -65,12 +66,20 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable {
     function setTaxAddress(address _taxAddress) public onlyOwner {
         taxAddress = _taxAddress;
     }
+    /// set Airdrope mode to false
+    /// @dev set the airdrop mode to false only once
+    function releaseAirdropMode() public onlyOwner {
+        airdropMode = false;
+    }
     /// @inheritdoc ERC20
     function _update(
         address sender,
         address recipient,
         uint256 amount
     ) internal virtual override whenNotPaused {
+        if(airdropMode) {
+            if(sender != owner()) revert("Airdrop mode is enabled");
+        }
         /// @dev the tx is charged based on the sender  
         if(blackList[sender]) revert BlacklistedAddress(sender);
         if(blackList[recipient]) revert BlacklistedAddress(recipient);

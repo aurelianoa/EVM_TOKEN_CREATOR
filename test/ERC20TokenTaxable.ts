@@ -91,10 +91,8 @@ describe.only("ERC20 Token", function () {
             expect(balance).to.be.equal(ethers.parseEther("1000"));
             await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("100"));
             const balance2 = await tokenContract.balanceOf(receiver2Address);
-            console.log("balance A", balance.toString());
             const taxAmount = amount * tax / 100;
             const finalBalance = amount - taxAmount;
-            console.log("balance B", finalBalance.toString());
             expect(balance2).to.be.equal(finalBalance.toString());
         });
     });
