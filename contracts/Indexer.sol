@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 * Indexer contract 
 * This contract is used to index the projects and contracts deployed by the Factory contract
 */
+/// @title Indexer
 /// @author Smithii
 
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";

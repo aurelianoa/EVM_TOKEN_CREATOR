@@ -5,6 +5,7 @@ pragma abicoder v2;
 * Pool Factory contract 
 * This contract is used to create a liquidity pool on Uniswap V3
 */
+/// @title PoolFactory
 /// @author Smithii
 
 import { IERC721Receiver } from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
@@ -23,14 +24,13 @@ contract PoolFactory is IERC721Receiver {
         address token1;
     }
     INonfungiblePositionManager public immutable nonfungiblePositionManager;
-
+    /// events
     event PositionMinted(
         uint256 tokenId,
         uint128 liquidity,
         uint256 amount0,
         uint256 amount1
     );
-
     event FeesCollected(uint256 amount0, uint256 amount1);
     event LiquidityIncreased(
         uint256 liquidity,
@@ -39,7 +39,7 @@ contract PoolFactory is IERC721Receiver {
     );
     event LiquidityDecreasedByHalf(uint256 amount0, uint256 amount1);
     
-
+    /// mappings
     mapping(uint256 => Deposit) public deposits;
 
     constructor(
@@ -60,7 +60,9 @@ contract PoolFactory is IERC721Receiver {
 
         return this.onERC721Received.selector;
     }
-
+    /// Create Depoisit function
+    /// @param owner the owner of the deposit
+    /// @param tokenId the id of the deposit
     function _createDeposit(address owner, uint256 tokenId) internal {
         (
             ,
@@ -87,8 +89,24 @@ contract PoolFactory is IERC721Receiver {
         });
     }
 
-    
-    function mintNewPosition(address _token0, address _token1, uint256 _amount0ToMint, uint256 _amount1ToMint, uint24 poolFee)
+    /// TODO: Add the payment funcionality.
+    /// @notice Mint a new position, creates the pool and mints a token
+    /// @param _token0 the address of the token0
+    /// @param _token1 the address of the token1
+    /// @param _amount0ToMint the amount of token0 to mint
+    /// @param _amount1ToMint the amount of token1 to mint
+    /// @param poolFee the pool fee
+    /// @return tokenId the id of the erc721
+    /// @return liquidity the amount of liquidity
+    /// @return amount0 the amount of token0
+    /// @return amount1 the amount of token1
+    function mintNewPosition(
+        address _token0, 
+        address _token1, 
+        uint256 _amount0ToMint, 
+        uint256 _amount1ToMint, 
+        uint24 poolFee
+    )
         external
         returns (
             uint256 tokenId,
@@ -258,7 +276,7 @@ contract PoolFactory is IERC721Receiver {
     /// @param newLiquidity the new liquidity
     /// @return amount0 the amount of token0
     /// @return amount1 the amount of token1
-    function decreaseLiquidityInHalf(
+    function decreaseLiquidity(
         uint256 tokenId,
         uint128 newLiquidity
     ) external returns (uint256 amount0, uint256 amount1) {
@@ -267,7 +285,7 @@ contract PoolFactory is IERC721Receiver {
         // get liquidity data for tokenId
         uint128 liquidity = deposits[tokenId].liquidity;
         //uint128 halfLiquidity = liquidity / 2;
-        require(newLiquidity > liquidity, "New liquidity must be greater than current liquidity");
+        require(newLiquidity < liquidity, "New liquidity must be lesser than current liquidity");
 
         // amount0Min and amount1Min are price slippage checks
         // if the amount received after burning is not greater than these minimums, transaction will fail

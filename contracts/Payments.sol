@@ -7,7 +7,7 @@ contract Payments is Ownable, ReentrancyGuard {
 
     struct Service {
         bytes32 serviceId;
-        uint256 price;
+        uint256 pricePerItem;
         bool active;
     }
 
@@ -15,6 +15,7 @@ contract Payments is Ownable, ReentrancyGuard {
         address user;
         Service service;
         uint256 amount;
+        uint256 total;
         uint256 timestamp;
     }
 
@@ -32,14 +33,14 @@ contract Payments is Ownable, ReentrancyGuard {
 
     /// Errors
     error ServiceNotActive(bytes32 serviceId);
-    error InvalidAmount();
+    error InvalidTotalAmount();
     error ServiceAlreadyPaid(bytes32 projectId, address contractAddress, bytes32 serviceId);
 
 
     constructor(address _owner) Ownable(_owner) {}
 
-    function addService(bytes32 _serviceId, uint256 _price) public onlyOwner {
-        services[_serviceId] = Service(_serviceId, _price, false);
+    function addService(bytes32 _serviceId, uint256 _pricePerItem) public onlyOwner {
+        services[_serviceId] = Service(_serviceId, _pricePerItem, false);
     }
 
     function setService(bytes32 _serviceId, bool _active) public onlyOwner {
@@ -50,17 +51,30 @@ contract Payments is Ownable, ReentrancyGuard {
     /// @param _projectId bytes32 projectId
     /// @param _contract the contract address
     /// @param _serviceId the service id
-    function payService(bytes32 _projectId, address _contract, bytes32 _serviceId) public payable nonReentrant {
+    function payService(bytes32 _projectId, address _contract, bytes32 _serviceId, uint256 _amount) public payable nonReentrant {
         if(!services[_serviceId].active) revert ServiceNotActive(_serviceId);
-        if(msg.value != services[_serviceId].price) revert InvalidAmount();
+        uint256 total = services[_serviceId].pricePerItem * _amount;
+        if(msg.value != total) revert InvalidTotalAmount();
         /// prevent double payment
         if(invoices[_projectId][_contract][_serviceId].timestamp != 0) revert ServiceAlreadyPaid(_projectId, _contract, _serviceId);
 
-        invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], msg.value, block.timestamp);
+        invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], _amount, total, block.timestamp);
     }
+    /// Withdraw per invoice
+    /// @param _projectId the project id
+    /// @param _contract the contract address
+    /// @param _serviceId the service id
+    /// @param _to the address to withdraw the balance
+    function withdraw(bytes32 _projectId, address _contract, bytes32 _serviceId, address payable _to) public onlyOwner {
+        Invoice memory invoice = invoices[_projectId][_contract][_serviceId];
+        _to.transfer(invoice.total);
+        emit ServicePaid(_projectId, _contract, _serviceId, invoice.user, invoice.total, invoice.timestamp);
+    }
+
+
     /// Withdraw the contract balance
     /// @param _to the address to withdraw the balance
-    function withdraw(address payable _to) public onlyOwner {
+    function withdrawAll(address payable _to) public onlyOwner {
         _to.transfer(address(this).balance);
     }
 

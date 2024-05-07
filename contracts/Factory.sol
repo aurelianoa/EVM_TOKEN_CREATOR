@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 * Factory contract 
 * This contract is used to deploy smart contracts and register them in the Indexer contract
 */
+/// @title Factory
 /// @author Smithii
 
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
@@ -50,6 +51,7 @@ contract Factory is Authorized {
     function deployContractAndPay(bytes32 _projectId, address _owner, bytes calldata _byteCode, string memory _type) external payable {
         address deployedContract = _deployContract(_projectId, _owner, _byteCode, _type);
         bytes32 _serviceId = keccak256(abi.encodePacked(feeName));
-        Payments(payments).payService{value:msg.value}(_projectId, deployedContract, _serviceId);
+        // Pay the total of 1 token creation fee
+        Payments(payments).payService{value:msg.value}(_projectId, deployedContract, _serviceId, 1); 
     }
 }
