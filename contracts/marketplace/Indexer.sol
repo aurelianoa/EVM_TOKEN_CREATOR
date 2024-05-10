@@ -16,8 +16,8 @@ contract Indexer is Authorized {
         string contracType;
     }
     struct Project {
-            address owner;
-            Contract [] contracts;
+        address owner;
+        Contract [] contracts;
     }
 
     /// Mappings

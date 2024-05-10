@@ -9,19 +9,14 @@ pragma solidity ^0.8.24;
 /// @author Smithii
 /// @notice This contract is used to send multiple tokens ERC20 to multiple addresses
 
-
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
-import { Create2 } from "@openzeppelin/contracts/utils/Create2.sol";
-import { Indexer } from "./Indexer.sol";
-import { Payments } from "./Payments.sol";
+import { Payable } from "./utils/Payable.sol";
 
-contract TokenMultiSender is Authorized {
-    address public payments = address(0); 
-    string public feeName = "AirDropTokensFee";
+contract ERC20TokenMultiSender is Authorized, Payable {
 
-    constructor(address _payments) {
-        payments = _payments;
-    }
+    constructor(address _payments, string memory _serviceId) 
+    Payable(_payments, _serviceId) {}
+
     /// AirDrop tokens
     /// @param _token the token address
     /// @param _addresses the addresses to send the tokens
@@ -51,8 +46,7 @@ contract TokenMultiSender is Authorized {
         /// @notice airdrop the tokens 
         _airdropTokens(_token, _addresses, _amounts, _totalAmount);
         /// @notice pay the service fee
-        bytes32 _serviceId = keccak256(abi.encodePacked(feeName));
-        Payments(payments).payService{value:msg.value}(_projectId, _token, _serviceId, 1); 
+        payService(_projectId, _token, _addresses.length); 
     }
 
     /// Ultra light weight gas airdrop function by GasliteDrop 0x09350F89e2D7B6e96bA730783c2d76137B045FEF

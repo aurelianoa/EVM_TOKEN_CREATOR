@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
-import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
+
+/*
+* Payments contract 
+* This contract is used to pay the bills based on servicesId and projectId from the Indexer.
+*/
+/// @title Payments
+/// @author Smithii
+
+import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-contract Payments is Ownable, ReentrancyGuard {
+contract Payments is Authorized, ReentrancyGuard {
 
     struct Service {
         bytes32 serviceId;
@@ -14,7 +22,7 @@ contract Payments is Ownable, ReentrancyGuard {
     struct Invoice {
         address user;
         Service service;
-        uint256 amount;
+        uint256 qty;
         uint256 total;
         uint256 timestamp;
     }
@@ -37,13 +45,13 @@ contract Payments is Ownable, ReentrancyGuard {
     error ServiceAlreadyPaid(bytes32 projectId, address contractAddress, bytes32 serviceId);
 
 
-    constructor(address _owner) Ownable(_owner) {}
+    constructor() {}
 
-    function addService(bytes32 _serviceId, uint256 _pricePerItem) public onlyOwner {
+    function addService(bytes32 _serviceId, uint256 _pricePerItem) public onlyAuthorizedOperator {
         services[_serviceId] = Service(_serviceId, _pricePerItem, false);
     }
 
-    function setService(bytes32 _serviceId, bool _active) public onlyOwner {
+    function setService(bytes32 _serviceId, bool _active) public onlyAuthorizedOperator {
         services[_serviceId].active = _active;
     }
 
@@ -51,21 +59,22 @@ contract Payments is Ownable, ReentrancyGuard {
     /// @param _projectId bytes32 projectId
     /// @param _contract the contract address
     /// @param _serviceId the service id
-    function payService(bytes32 _projectId, address _contract, bytes32 _serviceId, uint256 _amount) public payable nonReentrant {
+    /// @param _qty the qty of items to pay
+    function payService(bytes32 _projectId, address _contract, bytes32 _serviceId, uint256 _qty) public payable nonReentrant {
         if(!services[_serviceId].active) revert ServiceNotActive(_serviceId);
-        uint256 total = services[_serviceId].pricePerItem * _amount;
+        uint256 total = services[_serviceId].pricePerItem * _qty;
         if(msg.value != total) revert InvalidTotalAmount();
         /// prevent double payment
         if(invoices[_projectId][_contract][_serviceId].timestamp != 0) revert ServiceAlreadyPaid(_projectId, _contract, _serviceId);
 
-        invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], _amount, total, block.timestamp);
+        invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], _qty, total, block.timestamp);
     }
     /// Withdraw per invoice
     /// @param _projectId the project id
     /// @param _contract the contract address
     /// @param _serviceId the service id
     /// @param _to the address to withdraw the balance
-    function withdraw(bytes32 _projectId, address _contract, bytes32 _serviceId, address payable _to) public onlyOwner {
+    function withdraw(bytes32 _projectId, address _contract, bytes32 _serviceId, address payable _to) public onlyAuthorizedAdmin {
         Invoice memory invoice = invoices[_projectId][_contract][_serviceId];
         _to.transfer(invoice.total);
         emit ServicePaid(_projectId, _contract, _serviceId, invoice.user, invoice.total, invoice.timestamp);

@@ -10,9 +10,11 @@ pragma abicoder v2;
 
 import { IERC721Receiver } from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
 import { TransferHelper } from "@uniswap/v3-periphery/contracts/libraries/TransferHelper.sol";
-import { INonfungiblePositionManager } from "./Interfaces/INonfungiblePositionManager.sol";
+import { INonfungiblePositionManager } from "./interfaces/INonfungiblePositionManager.sol";
+import { Payable } from "./utils/Payable.sol";
 
-contract PoolFactory is IERC721Receiver {
+
+contract ERC20PoolFactory is IERC721Receiver, Payable {
     /// @dev The minimum tick that may be passed to #getSqrtRatioAtTick computed from log base 1.0001 of 2**-128
     int24 internal constant MIN_TICK = -887272;
     /// @dev The maximum tick that may be passed to #getSqrtRatioAtTick computed from log base 1.0001 of 2**128
@@ -43,9 +45,11 @@ contract PoolFactory is IERC721Receiver {
     mapping(uint256 => Deposit) public deposits;
 
     constructor(
-        INonfungiblePositionManager _nonfungiblePositionManager
-    ) {
-        nonfungiblePositionManager = _nonfungiblePositionManager;
+        address _nonfungiblePositionManager,
+        address _payments,
+        string memory _serviceId
+    ) Payable(_payments, _serviceId){
+        nonfungiblePositionManager = INonfungiblePositionManager(_nonfungiblePositionManager);
     }
     /// @inheritdoc IERC721Receiver
     function onERC721Received(
@@ -105,7 +109,8 @@ contract PoolFactory is IERC721Receiver {
         address _token1, 
         uint256 _amount0ToMint, 
         uint256 _amount1ToMint, 
-        uint24 poolFee
+        uint24 poolFee,
+        bytes32 _projectId
     )
         external
         returns (
@@ -171,6 +176,7 @@ contract PoolFactory is IERC721Receiver {
             TransferHelper.safeTransfer(_token1, msg.sender, refund1);
         }
         emit PositionMinted(tokenId, liquidity, amount0, amount1);
+        payService(_projectId, _token0, 1);
     }
 
     function collectAllFees(
