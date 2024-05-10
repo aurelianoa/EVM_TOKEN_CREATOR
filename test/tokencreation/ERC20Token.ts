@@ -4,12 +4,12 @@ import { Signer } from "ethers";
 
 
 import {
-    Factory,
+    ERC20TokenFactory,
     Indexer,
     Payments,
     ERC20Template,
     ERC20Template__factory,
-} from "../typechain-types";
+} from "../../typechain-types";
 
 describe("ERC20 Token", function () {
     let owner: Signer;
@@ -18,7 +18,7 @@ describe("ERC20 Token", function () {
     let receiver: Signer;
     let receiver2: Signer;
     let taxReceiver: Signer;
-    let factory: Factory;
+    let factory: ERC20TokenFactory;
     let indexer: Indexer;
     let tokenContract: ERC20Template;
     let ownerAddress: string;
@@ -36,6 +36,7 @@ describe("ERC20 Token", function () {
     const tokenSymbol = "MTK";
     const initialSupply = 1000000; /// 1.000.000 tokens
     const tax = 10; /// 10% tax
+    const serviceName = "ERC20CreationFee";
 
     beforeEach(async function () {
         [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
@@ -48,11 +49,11 @@ describe("ERC20 Token", function () {
         const Indexer = await ethers.getContractFactory("Indexer");
         indexer = await Indexer.deploy();
         indexerAddress = await indexer.getAddress();
-        const Factory = await ethers.getContractFactory("Factory");
+        const Factory = await ethers.getContractFactory("ERC20TokenFactory");
         const paymentsFactory = await ethers.getContractFactory("Payments");
-        payments = await paymentsFactory.deploy(ownerAddress);
+        payments = await paymentsFactory.deploy();
         paymentsAdress = await payments.getAddress();
-        factory = await Factory.deploy(indexerAddress, paymentsAdress);
+        factory = await Factory.deploy(indexerAddress, paymentsAdress, serviceName);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         // Deploy ERC20 Template

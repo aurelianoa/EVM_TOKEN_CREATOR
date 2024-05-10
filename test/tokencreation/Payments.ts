@@ -4,18 +4,18 @@ import { Signer } from "ethers";
 
 
 import {
-    Factory,
+    ERC20TokenFactory,
     Indexer,
     Payments,
     ERC20Mock,
     ERC20Mock__factory,
     ERC20MockNoArgs__factory
-} from "../typechain-types";
+} from "../../typechain-types";
 
-describe("Payments", function () {
+describe.only("Payments", function () {
     let owner: Signer;
     let tokenCreator: Signer;
-    let factory: Factory;
+    let factory: ERC20TokenFactory;
     let indexer: Indexer;
     let payments: Payments;
     let tokenContract: ERC20Mock;
@@ -26,6 +26,7 @@ describe("Payments", function () {
     let tokenAddress: string;
     let factoryAddress: string;
     let paymentsAddress: string;
+    const serviceName = "ERC20CreationFee";
 
     beforeEach(async function () {
         [owner, tokenCreator] = await ethers.getSigners();
@@ -36,14 +37,13 @@ describe("Payments", function () {
         indexer = await Indexer.deploy();
         indexerAddress = await indexer.getAddress();
         const paymentsFactory = await ethers.getContractFactory("Payments");
-        payments = await paymentsFactory.deploy(ownerAddress);
+        payments = await paymentsFactory.deploy();
         paymentsAddress = await payments.getAddress();
-        const Factory = await ethers.getContractFactory("Factory");
-        factory = await Factory.deploy(indexerAddress, paymentsAddress);
+        const Factory = await ethers.getContractFactory("ERC20TokenFactory");
+        factory = await Factory.deploy(indexerAddress, paymentsAddress, serviceName);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
-        const service = "TokenCretionFee"
-        const serviceId =  ethers.solidityPackedKeccak256(['string'], [service]);
+        const serviceId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
         await payments.addService(serviceId, ethers.parseEther("0.1"));
         await payments.setService(serviceId, true);
     });
