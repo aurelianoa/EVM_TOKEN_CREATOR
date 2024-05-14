@@ -7,6 +7,7 @@ import {
     ERC20TokenFactory,
     Indexer,
     Payments,
+    ERC20AntiBot,
     ERC20Template,
     ERC20Template__factory,
 } from "../../typechain-types";
@@ -21,7 +22,9 @@ describe("ERC20 Token", function () {
     let factory: ERC20TokenFactory;
     let indexer: Indexer;
     let tokenContract: ERC20Template;
+    let antiBot: ERC20AntiBot;
     let ownerAddress: string;
+    let antiBotAddress: string;
     let tokenCreatorAddress: string;
     let taxReceiverAddress: string;
     let receiverAddress: string;
@@ -37,6 +40,7 @@ describe("ERC20 Token", function () {
     const initialSupply = 1000000; /// 1.000.000 tokens
     const tax = 10; /// 10% tax
     const serviceName = "ERC20CreationFee";
+    const antibotServiceName = "ERC20AntiBot";
 
     beforeEach(async function () {
         [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
@@ -51,10 +55,13 @@ describe("ERC20 Token", function () {
         indexerAddress = await indexer.getAddress();
         const Factory = await ethers.getContractFactory("ERC20TokenFactory");
         const paymentsFactory = await ethers.getContractFactory("Payments");
+        const antiBotFactory = await ethers.getContractFactory("ERC20AntiBot");
         payments = await paymentsFactory.deploy();
         paymentsAdress = await payments.getAddress();
         factory = await Factory.deploy(indexerAddress, paymentsAdress, serviceName);
         factoryAddress = await factory.getAddress();
+        antiBot = await antiBotFactory.deploy(paymentsAdress, antibotServiceName);
+        antiBotAddress = await antiBot.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         // Deploy ERC20 Template
         const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
@@ -67,6 +74,7 @@ describe("ERC20 Token", function () {
                     "string",
                     "address",
                     "address",
+                    "address",
                     "uint256",
                     "uint256"
                 ], [
@@ -74,6 +82,7 @@ describe("ERC20 Token", function () {
                     tokenSymbol, 
                     tokenCreatorAddress,
                     taxReceiverAddress,
+                    antiBotAddress,
                     initialSupply,
                     tax
                 ]).slice(2);

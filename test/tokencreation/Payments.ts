@@ -12,7 +12,7 @@ import {
     ERC20MockNoArgs__factory
 } from "../../typechain-types";
 
-describe.only("Payments", function () {
+describe("Payments", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;
