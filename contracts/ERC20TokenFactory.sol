@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 * Factory contract 
 * This contract is used to deploy smart contracts and register them in the Indexer contract
 */
-/// @title Factory
+/// @title ERC20TokenFactory
 /// @author Smithii
 
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";

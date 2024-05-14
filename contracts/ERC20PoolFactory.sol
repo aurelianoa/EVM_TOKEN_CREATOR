@@ -39,7 +39,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         uint256 amount0,
         uint256 amount1
     );
-    event LiquidityDecreasedByHalf(uint256 amount0, uint256 amount1);
+    event LiquidityDecreased(uint256 amount0, uint256 amount1);
     
     /// mappings
     mapping(uint256 => Deposit) public deposits;
@@ -93,7 +93,6 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         });
     }
 
-    /// TODO: Add the payment funcionality.
     /// @notice Mint a new position, creates the pool and mints a token
     /// @param _token0 the address of the token0
     /// @param _token1 the address of the token1
@@ -113,6 +112,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         bytes32 _projectId
     )
         external
+        payable
         returns (
             uint256 tokenId,
             uint128 liquidity,
@@ -178,7 +178,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         emit PositionMinted(tokenId, liquidity, amount0, amount1);
         payService(_projectId, _token0, 1);
     }
-
+    /// Collect all fees from a position
+    /// @param tokenId The id of the erc721
+    /// @return amount0 the amount of token0
+    /// @return amount1 the amount of token1
     function collectAllFees(
         uint256 tokenId
     ) external returns (uint256 amount0, uint256 amount1) {
@@ -309,9 +312,9 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             params
         );
 
-        //send liquidity back to owner
-        // _sendToOwner(tokenId, amount0, amount1);
-        emit LiquidityDecreasedByHalf(amount0, amount1);
+        /// @notice send liquidity back to owner
+        _sendToOwner(tokenId, amount0, amount1);
+        emit LiquidityDecreased(amount0, amount1);
     }
 }
 

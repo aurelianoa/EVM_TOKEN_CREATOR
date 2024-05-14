@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /// @title Payable
 /// @author Smithii
 
-import { Payments } from "../marketplace/Payments.sol";
+import { IPayments } from "../interfaces/marketplace/IPayments.sol";
 
 abstract contract Payable {
     address public payments = address(0); 
@@ -23,7 +23,7 @@ abstract contract Payable {
         address _token,
         uint256 qty
         ) public payable {
-        Payments(payments).payService{value:msg.value}(_projectId, _token, serviceId, qty);
+        IPayments(payments).payService{value:msg.value}(_projectId, _token, serviceId, qty);
     }
     receive() external payable {}
 }

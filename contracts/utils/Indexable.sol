@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /// @title Indexable
 /// @author Smithii
 
-import { Indexer } from "../marketplace/Indexer.sol";
+import { IIndexer } from "../interfaces/marketplace/IIndexer.sol";
 
 abstract contract Indexable {
     address public indexer = address(0); 
@@ -24,6 +24,6 @@ abstract contract Indexable {
         address _contract,
         string memory _contractType
     ) public {
-        Indexer(indexer).registerProject(_projectId, _owner, _contract, _contractType);
+        IIndexer(indexer).registerProject(_projectId, _owner, _contract, _contractType);
     }
 }
