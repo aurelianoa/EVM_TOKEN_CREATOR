@@ -11,8 +11,9 @@ import { ERC20Burnable } from "@openzeppelin/contracts/token/ERC20/extensions/ER
 import { Pausable } from "@openzeppelin/contracts/utils/Pausable.sol";
 import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { Secured } from "../../utils/Secured.sol";
+import { Shallowed } from "../../utils/Shallowed.sol";
 
-contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured {
+contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shallowed {
 
     uint256 public constant DECIMALS = 1 * 10 ** 18;
     uint256 public initialSupply = 0;
@@ -36,11 +37,13 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured {
         address _owner,
         address _taxAddress,
         address _antiBot,
+        address _antiWhale,
         uint256 _initialSupply,
         uint256 _taxFee
     ) ERC20(name, symbol)
         Ownable(_owner) 
-        Secured(_antiBot) {
+        Secured(_antiBot)
+        WhaleDetector(_antiWhale) {
             if(_initialSupply <= 0) revert InvalidInitialSupply();
             if(_taxFee > 20) revert InvalidTaxFee();
 
@@ -79,8 +82,9 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured {
         address sender,
         address recipient,
         uint256 amount
-    ) internal virtual override whenNotPaused noBots(sender) {
+    ) internal virtual override whenNotPaused noBots(sender) noWhales(sender) {
         registerBlock(recipient);
+        registerBlockTimeStamp(recipient);
         if(isAirdrop) {
             if(!noTaxable[sender]) revert("Airdrop mode is enabled");
         }
