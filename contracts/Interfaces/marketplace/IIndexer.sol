@@ -37,14 +37,17 @@ interface IIndexer {
     /// Check if the project is registered
     /// @param _projectAddress address of the project
     /// @return bool if the proyect is aleady registered
-    function isProjectRegistered(address _projectAddress) external returns(bool);
+    function isProjectAddressRegistered(address _projectAddress) external returns(bool);
     /// Check if the ProjectIndex is registered
     /// @param _projectId bytes32 projectId
     /// @return bool if the proyect is aleady registered
     function isProjectIndexRegistered(bytes32 _projectId) external returns(bool);
     
+    /// @param _projectId the project Index
+    function getProjectOwner(bytes32 _projectId) external returns(address);
+    /// 
     /// @param _projectAddress address of the project
-    function getProjectOwner(address _projectAddress) external returns(bool);
+    function getProjectAddressOwner(address _projectAddress) external returns(address);
     /// 
     /// @param _projectAddress address of the project
     /// @return address the owner of the project

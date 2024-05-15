@@ -175,8 +175,8 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             uint256 refund1 = _amount1ToMint - amount1;
             TransferHelper.safeTransfer(_token1, msg.sender, refund1);
         }
-        emit PositionMinted(tokenId, liquidity, amount0, amount1);
         payService(_projectId, _token0, 1);
+        emit PositionMinted(tokenId, liquidity, amount0, amount1);
     }
     /// Collect all fees from a position
     /// @param tokenId The id of the erc721

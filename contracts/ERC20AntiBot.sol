@@ -9,14 +9,16 @@ pragma solidity ^0.8.24;
 
 import { IERC20AntiBot } from "./interfaces/services/IERC20AntiBot.sol";
 import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
+import { Indexable } from "./utils/Indexable.sol";
 import { Payable } from "./utils/Payable.sol";
 
 
-contract ERC20AntiBot is IERC20AntiBot, Payable, Authorized {
+contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
     constructor(
+        address _indexer,
         address _payments,
         string memory _serviceId
-    ) Payable(_payments, _serviceId) {}
+    ) Indexable(_indexer) Payable(_payments, _serviceId) {}
 
     /// mappings
     mapping(address => uint256) private buyBlock;
@@ -47,6 +49,8 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Authorized {
     }
     /// @inheritdoc IERC20AntiBot
     function registerCanUseAntiBotAndPay(bytes32 projectId, address _address) external payable {
+        if(getProjectAddressOwner(_address) != msg.sender) revert NotPtojectOwner();
+
         _setCanUseAntiBot(_address, true);
         payService(projectId, _address, 1);
     }

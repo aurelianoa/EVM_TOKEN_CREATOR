@@ -9,7 +9,8 @@ import { IIndexer } from "../interfaces/marketplace/IIndexer.sol";
 abstract contract Indexable {
     address public indexer = address(0); 
     bytes32 public projectId;
-
+    /// errors
+    error NotPtojectOwner();
     constructor(address _indexer) {
         indexer = _indexer;
     }
@@ -25,5 +26,18 @@ abstract contract Indexable {
         string memory _contractType
     ) public {
         IIndexer(indexer).registerProject(_projectId, _owner, _contract, _contractType);
+    }
+    /// 
+    /// @param _projectAddress the project address
+    function isProjectAddressRegistered(address _projectAddress) public returns(bool) {
+        return IIndexer(indexer).isProjectAddressRegistered(_projectAddress);
+    }
+    /// 
+    /// @param _projectId the project id
+    function getProjectOwner(bytes32 _projectId) public returns(address) {
+        return IIndexer(indexer).getProjectOwner(_projectId);
+    }
+    function getProjectAddressOwner(address _projectAddress) public returns(address) {
+        return IIndexer(indexer).getProjectAddressOwner(_projectAddress);
     }
 }
