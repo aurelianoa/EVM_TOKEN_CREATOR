@@ -8,6 +8,7 @@ import {
     Indexer,
     Payments,
     ERC20AntiBot,
+    ERC20AntiWhale,
     ERC20Template,
     ERC20Template__factory,
 } from "../../typechain-types";
@@ -23,8 +24,10 @@ describe("ERC20 Token", function () {
     let indexer: Indexer;
     let tokenContract: ERC20Template;
     let antiBot: ERC20AntiBot;
+    let antiWhale: ERC20AntiWhale;
     let ownerAddress: string;
     let antiBotAddress: string;
+    let antiWhaleAddress: string;
     let tokenCreatorAddress: string;
     let taxReceiverAddress: string;
     let receiverAddress: string;
@@ -41,6 +44,7 @@ describe("ERC20 Token", function () {
     const tax = 10; /// 10% tax
     const serviceName = "ERC20CreationFee";
     const antibotServiceName = "ERC20AntiBot";
+    const antiWhaleServiceName = "ERC20AntiWhale";
 
     beforeEach(async function () {
         [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
@@ -56,12 +60,15 @@ describe("ERC20 Token", function () {
         const Factory = await ethers.getContractFactory("ERC20TokenFactory");
         const paymentsFactory = await ethers.getContractFactory("Payments");
         const antiBotFactory = await ethers.getContractFactory("ERC20AntiBot");
+        const antiWhaleFactory = await ethers.getContractFactory("ERC20AntiWhale");
         payments = await paymentsFactory.deploy();
         paymentsAdress = await payments.getAddress();
         factory = await Factory.deploy(indexerAddress, paymentsAdress, serviceName);
         factoryAddress = await factory.getAddress();
-        antiBot = await antiBotFactory.deploy(paymentsAdress, antibotServiceName);
+        antiBot = await antiBotFactory.deploy(indexerAddress, paymentsAdress, antibotServiceName);
         antiBotAddress = await antiBot.getAddress();
+        antiWhale = await antiWhaleFactory.deploy(indexerAddress, paymentsAdress, antiWhaleServiceName);
+        antiWhaleAddress = await antiWhale.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         // Deploy ERC20 Template
         const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
@@ -75,6 +82,7 @@ describe("ERC20 Token", function () {
                     "address",
                     "address",
                     "address",
+                    "address",
                     "uint256",
                     "uint256"
                 ], [
@@ -83,6 +91,7 @@ describe("ERC20 Token", function () {
                     tokenCreatorAddress,
                     taxReceiverAddress,
                     antiBotAddress,
+                    antiWhaleAddress,
                     initialSupply,
                     tax
                 ]).slice(2);

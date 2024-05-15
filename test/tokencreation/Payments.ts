@@ -8,7 +8,6 @@ import {
     Indexer,
     Payments,
     ERC20Mock,
-    ERC20Mock__factory,
     ERC20MockNoArgs__factory
 } from "../../typechain-types";
 

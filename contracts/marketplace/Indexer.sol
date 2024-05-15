@@ -42,10 +42,13 @@ contract Indexer is IIndexer, Authorized {
     function isProjectIndexRegistered(bytes32 _projectId) public view returns(bool) {
         return projects[_projectId].owner != address(0);
     }
-    
+    /// @inheritdoc IIndexer
+    function isProjectRegistered(address _contract) public view returns(bool) {
+        return projects[projectIndex[_contract]].owner != address(0);
+    }
     /// @inheritdoc IIndexer
     function getProjectOwner(bytes32 _projectId) public view returns(address) {
-        return projects[bytes32 _projectId].owner;
+        return projects[_projectId].owner;
     }
     function getProjectAddressOwner(address _projectAddress) public view returns(address) {
         return projects[projectIndex[_projectAddress]].owner;

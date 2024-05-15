@@ -19,7 +19,7 @@ abstract contract Shallowed {
     }
     /// Registers the block number of the receiver
     /// @param _to the address to register
-    function registerBlock(address _to) public {
+    function registerBlockTimeStamp(address _to) public {
         IERC20AntiWhale(antiWhale).registerBlockTimeStamp(address(this), _to);
     }
 }

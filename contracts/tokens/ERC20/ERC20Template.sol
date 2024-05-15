@@ -43,7 +43,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
     ) ERC20(name, symbol)
         Ownable(_owner) 
         Secured(_antiBot)
-        WhaleDetector(_antiWhale) {
+        Shallowed(_antiWhale) {
             if(_initialSupply <= 0) revert InvalidInitialSupply();
             if(_taxFee > 20) revert InvalidTaxFee();
 
@@ -82,9 +82,9 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
         address sender,
         address recipient,
         uint256 amount
-    ) internal virtual override whenNotPaused noBots(sender) noWhales(sender) {
+    ) internal virtual override whenNotPaused noBots(sender) noWhales(recipient, amount) {
         registerBlock(recipient);
-        registerBlockTimeStamp(recipient);
+        registerBlockTimeStamp(sender);
         if(isAirdrop) {
             if(!noTaxable[sender]) revert("Airdrop mode is enabled");
         }
