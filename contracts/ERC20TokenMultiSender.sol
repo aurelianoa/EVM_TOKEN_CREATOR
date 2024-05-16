@@ -43,10 +43,10 @@ contract ERC20TokenMultiSender is Authorized, Payable {
         uint256[] calldata _amounts,
         uint256 _totalAmount
     ) external payable {
+        /// @notice pay the service fee
+        payService(_projectId, _token, _addresses.length);
         /// @notice airdrop the tokens 
         _airdropTokens(_token, _addresses, _amounts, _totalAmount);
-        /// @notice pay the service fee
-        payService(_projectId, _token, _addresses.length); 
     }
 
     /// Ultra light weight gas airdrop function by GasliteDrop 0x09350F89e2D7B6e96bA730783c2d76137B045FEF

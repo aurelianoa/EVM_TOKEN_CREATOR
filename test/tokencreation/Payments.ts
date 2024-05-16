@@ -7,7 +7,6 @@ import {
     ERC20TokenFactory,
     Indexer,
     Payments,
-    ERC20Mock,
     ERC20MockNoArgs__factory
 } from "../../typechain-types";
 
@@ -17,12 +16,9 @@ describe("Payments", function () {
     let factory: ERC20TokenFactory;
     let indexer: Indexer;
     let payments: Payments;
-    let tokenContract: ERC20Mock;
-    let tokenCreattor: Signer;
     let ownerAddress: string;
     let tokenCreatorAddress: string;
     let indexerAddress: string;
-    let tokenAddress: string;
     let factoryAddress: string;
     let paymentsAddress: string;
     const serviceName = "ERC20CreationFee";

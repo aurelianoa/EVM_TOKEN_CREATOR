@@ -56,5 +56,4 @@ interface IPayments {
     /// Withdraw the contract balance
     /// @param _to the address to withdraw the balance
     function withdrawAll(address payable _to) external;
-
 }
