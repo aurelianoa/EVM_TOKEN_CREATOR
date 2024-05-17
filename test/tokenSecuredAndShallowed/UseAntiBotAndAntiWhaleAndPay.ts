@@ -1,0 +1,142 @@
+import { expect } from "chai";
+import { ethers } from "hardhat";
+import { Signer } from "ethers";
+
+
+import {
+    ERC20TokenFactory,
+    Indexer,
+    Payments,
+    ERC20AntiBot,
+    ERC20AntiWhale,
+    ERC20Template,
+    ERC20Template__factory,
+} from "../../typechain-types";
+
+describe.only("Use AntiBot and AntiWhale and Pay", function () {
+    let owner: Signer;
+    let tokenCreator: Signer;
+    let payments: Payments;
+    let receiver: Signer;
+    let receiver2: Signer;
+    let taxReceiver: Signer;
+    let factory: ERC20TokenFactory;
+    let indexer: Indexer;
+    let tokenContract: ERC20Template;
+    let antiBot: ERC20AntiBot;
+    let antiWhale: ERC20AntiWhale;
+    let ownerAddress: string;
+    let antiBotAddress: string;
+    let antiWhaleAddress: string;
+    let tokenCreatorAddress: string;
+    let taxReceiverAddress: string;
+    let receiverAddress: string;
+    let receiver2Address: string;
+    let indexerAddress: string;
+    let tokenAddress: string;
+    let factoryAddress: string;
+    let paymentsAdress: string;
+    const random = "MyToken"
+    const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
+    const tokenName = "MyToken";
+    const tokenSymbol = "MTK";
+    const initialSupply = 1000000; /// 1.000.000 tokens
+    const tax = 10; /// 10% tax
+    const serviceName = "ERC20CreationFee";
+    const antibotServiceName = "ERC20AntiBot";
+    const antiWhaleServiceName = "ERC20AntiWhale";
+    let antibotServiceNameId: string;
+    let antiWhaleServiceNameId: string;
+    interface Options {
+        maxAmountPerTrade: number;
+        maxAmountTotal: number; /// require to get the traders balance
+        timeLimitPerTrade: number;
+        activePeriod: number;
+        activePeriodStarted: number;
+        active: boolean;
+    }
+
+    beforeEach(async function () {
+        [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
+        ownerAddress = await owner.getAddress();
+        tokenCreatorAddress = await tokenCreator.getAddress();
+        taxReceiverAddress = await taxReceiver.getAddress();
+        receiverAddress = await receiver.getAddress();
+        receiver2Address = await receiver2.getAddress();
+
+        const Indexer = await ethers.getContractFactory("Indexer");
+        indexer = await Indexer.deploy();
+        indexerAddress = await indexer.getAddress();
+        const Factory = await ethers.getContractFactory("ERC20TokenFactory");
+        const paymentsFactory = await ethers.getContractFactory("Payments");
+        const antiBotFactory = await ethers.getContractFactory("ERC20AntiBot");
+        const antiWhaleFactory = await ethers.getContractFactory("ERC20AntiWhale");
+        payments = await paymentsFactory.deploy();
+        paymentsAdress = await payments.getAddress();
+        factory = await Factory.deploy(indexerAddress, paymentsAdress, serviceName);
+        factoryAddress = await factory.getAddress();
+        antiBot = await antiBotFactory.deploy(indexerAddress, paymentsAdress, antibotServiceName);
+        antiBotAddress = await antiBot.getAddress();
+        antiWhale = await antiWhaleFactory.deploy(indexerAddress, paymentsAdress, antiWhaleServiceName);
+        antiWhaleAddress = await antiWhale.getAddress();
+        await indexer.setAuthorizedOperator(factoryAddress, true);
+        // Deploy ERC20 Template
+        const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
+        const ERC20Token = ERC20Template__factory.bytecode;
+        
+        const ERC20ByteCodeWithArgs = 
+                ERC20Token + 
+                abiCoder.encode([
+                    "string", 
+                    "string",
+                    "address",
+                    "address",
+                    "address",
+                    "address",
+                    "uint256",
+                    "uint256"
+                ], [
+                    tokenName,
+                    tokenSymbol, 
+                    tokenCreatorAddress,
+                    taxReceiverAddress,
+                    antiBotAddress,
+                    antiWhaleAddress,
+                    initialSupply,
+                    tax
+                ]).slice(2);
+        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+        tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
+        antibotServiceNameId =  ethers.solidityPackedKeccak256(['string'], [antibotServiceName]);
+        payments.addService(antibotServiceNameId, ethers.parseEther("0.1"));
+        payments.setService(antibotServiceNameId, true);
+
+        antiWhaleServiceNameId =  ethers.solidityPackedKeccak256(['string'], [antiWhaleServiceName]);
+        payments.addService(antiWhaleServiceNameId, ethers.parseEther("0.1"));
+        payments.setService(antiWhaleServiceNameId, true);
+        
+    });
+    it("Should be able to register and pay for the AntiBot", async function () {
+        await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(salt, tokenAddress,{value: ethers.parseEther("0.1")});
+        expect(await antiBot.isRegistered(tokenAddress)).to.be.true;
+    });
+    it("Should be able to register and pay for the AntiWhale", async function () {
+        const options:Options = {
+            maxAmountPerTrade: 100,
+            maxAmountTotal: 1000,
+            timeLimitPerTrade: 10,
+            activePeriod: 100,
+            activePeriodStarted: 0,
+            active: true
+        };
+        await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+            salt,
+            tokenAddress,
+            options,
+            {value: ethers.parseEther("0.1")}
+        );
+        expect(await antiWhale.isActive(tokenAddress)).to.be.true;
+    });
+});

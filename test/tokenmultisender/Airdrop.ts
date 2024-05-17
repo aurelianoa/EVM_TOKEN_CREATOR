@@ -50,7 +50,7 @@ describe("AirDrop", function () {
             receivers[6],
             receivers[7],
             receivers[8],
-            receivers[9],
+            receivers[9]
         ] = await ethers.getSigners();
         ownerAddress = await owner.getAddress();
         tokenCreatorAddress = await tokenCreator.getAddress();
@@ -89,7 +89,7 @@ describe("AirDrop", function () {
     
     it("Should send tokens to multiple addresses paying for the service", async function () {
         const amounts = [];
-        for(let i = 0; i < 10; i++) {
+        for(let i = 0; i < receivers.length; i++) {
             amounts.push(ethers.parseEther("1"));
         }        
         const balance = await tokenContract.balanceOf(tokenCreatorAddress);
@@ -106,7 +106,7 @@ describe("AirDrop", function () {
         );
         
         let totalAirdroped:bigint = 0n;
-        for(let i = 0; i < 10; i++) {
+        for(let i = 0; i < receivers.length; i++) {
             const balance = await tokenContract.balanceOf(receiversAddresses[i]);
             totalAirdroped += balance;
             //console.log("Balance of:", receiversAddresses[i], balance);
