@@ -21,20 +21,20 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
     ) Indexable(_indexer) Payable(_payments, _serviceId) {}
 
     /// mappings
-    mapping(address => uint256) private buyBlock;
+    mapping(address => mapping (address => uint256)) private buyBlock;
     mapping(address => bool) private canUseAntiBot;
 
     /// @inheritdoc IERC20AntiBot
     function isBotDetected(address _token, address _from) public view returns(bool) {
         if (isRegistered(_token)) {
-            return (buyBlock[_from] == block.number);
+            return (buyBlock[_token][_from] == block.number);
         }
         return false;
     }
     /// @inheritdoc IERC20AntiBot
     function registerBlock(address _token, address _to) public {
-        if (isRegistered(_token)){
-            buyBlock[_to] = block.number;
+        if (isRegistered(_token)) {
+            buyBlock[_token][_to] = block.number;
         }
     }
     /// set a token address to be registered in the AntiBot

@@ -81,8 +81,8 @@ describe("AirDrop", function () {
         /// get the receivers addresses from the signers
         receiversAddresses = await Promise.all(receivers.map(async (receiver) => await receiver.getAddress()));
         airdropServiceNameId =  ethers.solidityPackedKeccak256(['string'], [aidropServiceName]);
-        payments.addService(airdropServiceNameId, ethers.parseEther("0.1"));
-        payments.setService(airdropServiceNameId, true);
+        await payments.addService(airdropServiceNameId, ethers.parseEther("0.1"));
+        await payments.setService(airdropServiceNameId, true);
         const tokenContractFactory = await ethers.getContractFactory("ERC20Mock");
         tokenContract = tokenContractFactory.attach(tokenAddress) as ERC20Mock;
     });

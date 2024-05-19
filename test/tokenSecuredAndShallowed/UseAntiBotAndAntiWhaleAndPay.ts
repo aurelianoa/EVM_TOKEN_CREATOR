@@ -12,6 +12,7 @@ import {
     ERC20Template,
     ERC20Template__factory,
 } from "../../typechain-types";
+import { token } from "../../typechain-types/@openzeppelin/contracts";
 
 describe.only("Use AntiBot and AntiWhale and Pay", function () {
     let owner: Signer;
@@ -41,7 +42,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
     const tokenName = "MyToken";
     const tokenSymbol = "MTK";
     const initialSupply = 1000000; /// 1.000.000 tokens
-    const tax = 10; /// 10% tax
+    const tax = 0; /// 10% tax
     const serviceName = "ERC20CreationFee";
     const antibotServiceName = "ERC20AntiBot";
     const antiWhaleServiceName = "ERC20AntiWhale";
@@ -110,16 +111,20 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
         antibotServiceNameId =  ethers.solidityPackedKeccak256(['string'], [antibotServiceName]);
-        payments.addService(antibotServiceNameId, ethers.parseEther("0.1"));
-        payments.setService(antibotServiceNameId, true);
+        await payments.addService(antibotServiceNameId, ethers.parseEther("0.1"));
+        await payments.setService(antibotServiceNameId, true);
 
         antiWhaleServiceNameId =  ethers.solidityPackedKeccak256(['string'], [antiWhaleServiceName]);
-        payments.addService(antiWhaleServiceNameId, ethers.parseEther("0.1"));
-        payments.setService(antiWhaleServiceNameId, true);
+        await payments.addService(antiWhaleServiceNameId, ethers.parseEther("0.1"));
+        await payments.setService(antiWhaleServiceNameId, true);
         
     });
     it("Should be able to register and pay for the AntiBot", async function () {
-        await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(salt, tokenAddress,{value: ethers.parseEther("0.1")});
+        await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(
+            salt,
+            tokenAddress,
+            {value: ethers.parseEther("0.1")}
+        );
         expect(await antiBot.isRegistered(tokenAddress)).to.be.true;
     });
     it("Should be able to register and pay for the AntiWhale", async function () {
@@ -138,5 +143,39 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
             {value: ethers.parseEther("0.1")}
         );
         expect(await antiWhale.isActive(tokenAddress)).to.be.true;
+    });
+    describe("AntiBot and AntiWhale", function () {
+        beforeEach(async function () {
+            await tokenContract.connect(tokenCreator).releaseAirdropMode();
+            await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(
+                salt,
+                tokenAddress,
+                {value: ethers.parseEther("0.1")}
+            );
+            const options:Options = {
+                maxAmountPerTrade: 100,
+                maxAmountTotal: 1000,
+                timeLimitPerTrade: 10,
+                activePeriod: 100,
+                activePeriodStarted: 0,
+                active: true
+            };
+            await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+                salt,
+                tokenAddress,
+                options,
+                {value: ethers.parseEther("0.1")}
+            );
+        });
+        
+        it("Should not let a bot to trade", async function () {
+            await tokenContract.connect(tokenCreator).transfer(receiverAddress, ethers.parseEther("1000"));
+            await ethers.provider.send("evm_setAutomine", [false]);
+            await ethers.provider.send("evm_setIntervalMining", [0]);
+            await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("100"));
+            await expect(tokenContract.connect(receiver2).transfer(receiverAddress, ethers.parseEther("100"))).to.be.revertedWithCustomError(tokenContract, "BotDetected()");
+            await ethers.provider.send("evm_mine", []);
+        });
+        
     });
 });

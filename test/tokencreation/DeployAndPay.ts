@@ -72,8 +72,8 @@ describe("ERC20 Token deploy and pay", function () {
         antiWhaleAddress = await antiWhale.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
         serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
-        payments.addService(serviceNameId, ethers.parseEther("0.1"));
-        payments.setService(serviceNameId, true);
+        await payments.addService(serviceNameId, ethers.parseEther("0.1"));
+        await payments.setService(serviceNameId, true);
         
         
     });

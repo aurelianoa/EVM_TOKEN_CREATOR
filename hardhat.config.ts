@@ -28,6 +28,9 @@ const config: HardhatUserConfig = {
     ]
   },
   networks: {
+    hardhat: {
+      gas: "auto"
+    },
     sepolia: {
       url: process.env.SEPOLIA_URL || "",
       accounts:
