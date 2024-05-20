@@ -6,6 +6,7 @@ pragma solidity ^0.8.24;
 
 import { IERC20AntiWhale } from "../interfaces/services/IERC20AntiWhale.sol";
 
+/// errors
 error WhaleDetected();
 
 abstract contract Shallowed {
@@ -13,8 +14,9 @@ abstract contract Shallowed {
     constructor(address _antiWhale) {
         antiWhale = _antiWhale;
     }
-    modifier noWhales(address _from, uint256 _amount) {
-        IERC20AntiWhale(antiWhale).isWhaleDetected(address(this), _from, _amount);
+    modifier noWhales(address _to, uint256 _amount) {
+        if(IERC20AntiWhale(antiWhale).isWhaleDetected(address(this), _to, _amount))
+            revert WhaleDetected();
         _;
     }
     /// Registers the block number of the receiver

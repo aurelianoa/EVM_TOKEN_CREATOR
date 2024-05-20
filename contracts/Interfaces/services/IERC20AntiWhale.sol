@@ -20,14 +20,14 @@ interface IERC20AntiWhale {
     error TokenNotActiveOnAntiWhale();    
 
     /// 
-    /// @param _token the token address
-    /// @param _from the address to check
+    /// @param _tokenAddress the token address
+    /// @param _to the address to check
     /// @param _amount the amount to check
-    function isWhaleDetected(address _token, address _from, uint256 _amount) external returns(bool);
+    function isWhaleDetected(address _tokenAddress, address _to, uint256 _amount) external returns(bool);
     /// 
-    /// @param _token the token address
+    /// @param _tokenAddress the token address
     /// @param _to the address to register
-    function registerBlockTimeStamp(address _token, address _to) external;
+    function registerBlockTimeStamp(address _tokenAddress, address _to) external;
     /// 
     /// @param _address the address to check
     /// @param _options the options for anti whale
@@ -53,13 +53,17 @@ interface IERC20AntiWhale {
     /// @param _address the token address
     /// @param _activePeriod the active period ofthe options to be applied
     function setActivePeriod(address _address, uint256 _activePeriod) external;
-    /// 
-    /// @param _token the token address
-    /// @param _address the trader address
+    /// Set the exempt status of a trader
+    /// @param _tokenAddress the token address
+    /// @param _traderAddress the trader address
     /// @param _exempt the exempt status
-    function setExtempt(address _token, address _address, bool _exempt) external;
+    function setExempt(address _tokenAddress, address _traderAddress, bool _exempt) external;
+    /// helper function to check if the trader is exempt
+    /// @param _tokenAddress the token address
+    /// @param _traderAddress the trader address
+    function isExempt(address _tokenAddress, address _traderAddress) external returns(bool);
     /// 
-    /// @param _address the token address
-    function isActive(address _address) external returns(bool);
+    /// @param _tokenAddress the token address
+    function isActive(address _tokenAddress) external returns(bool);
 
 }

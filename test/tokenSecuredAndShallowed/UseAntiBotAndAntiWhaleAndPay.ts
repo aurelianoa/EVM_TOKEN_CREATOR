@@ -1,5 +1,6 @@
+
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, network } from "hardhat";
 import { Signer } from "ethers";
 
 
@@ -12,9 +13,8 @@ import {
     ERC20Template,
     ERC20Template__factory,
 } from "../../typechain-types";
-import { token } from "../../typechain-types/@openzeppelin/contracts";
 
-describe.only("Use AntiBot and AntiWhale and Pay", function () {
+describe("Use AntiBot and AntiWhale and Pay", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let payments: Payments;
@@ -42,18 +42,18 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
     const tokenName = "MyToken";
     const tokenSymbol = "MTK";
     const initialSupply = 1000000; /// 1.000.000 tokens
-    const tax = 0; /// 10% tax
+    const tax = 0; /// 0% tax
     const serviceName = "ERC20CreationFee";
     const antibotServiceName = "ERC20AntiBot";
     const antiWhaleServiceName = "ERC20AntiWhale";
     let antibotServiceNameId: string;
     let antiWhaleServiceNameId: string;
     interface Options {
-        maxAmountPerTrade: number;
-        maxAmountTotal: number; /// require to get the traders balance
-        timeLimitPerTrade: number;
-        activePeriod: number;
-        activePeriodStarted: number;
+        maxAmountPerTrade: bigint;
+        maxAmountTotal: bigint; /// require to get the traders balance
+        timeLimitPerTrade: bigint;
+        activePeriod: bigint;
+        activePeriodStarted: bigint;
         active: boolean;
     }
 
@@ -110,7 +110,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
-        antibotServiceNameId =  ethers.solidityPackedKeccak256(['string'], [antibotServiceName]);
+        antibotServiceNameId = ethers.solidityPackedKeccak256(['string'], [antibotServiceName]);
         await payments.addService(antibotServiceNameId, ethers.parseEther("0.1"));
         await payments.setService(antibotServiceNameId, true);
 
@@ -129,11 +129,11 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
     });
     it("Should be able to register and pay for the AntiWhale", async function () {
         const options:Options = {
-            maxAmountPerTrade: 100,
-            maxAmountTotal: 1000,
-            timeLimitPerTrade: 10,
-            activePeriod: 100,
-            activePeriodStarted: 0,
+            maxAmountPerTrade: 100n,
+            maxAmountTotal: 1000n,
+            timeLimitPerTrade: 10n,
+            activePeriod: 100n,
+            activePeriodStarted: 0n,
             active: true
         };
         await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
@@ -144,20 +144,39 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
         );
         expect(await antiWhale.isActive(tokenAddress)).to.be.true;
     });
+    
     describe("AntiBot and AntiWhale", function () {
         beforeEach(async function () {
+            await tokenContract.connect(tokenCreator).transfer(receiverAddress, ethers.parseEther("1000"));
             await tokenContract.connect(tokenCreator).releaseAirdropMode();
+        });
+        
+        it("Should not let a bot to trade", async function () {
             await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(
                 salt,
                 tokenAddress,
                 {value: ethers.parseEther("0.1")}
             );
+
+            await tokenContract.connect(tokenCreator).transfer(receiverAddress, ethers.parseEther("1000"));
+            await ethers.provider.send("evm_mine", []);
+            // send 2 transacions inside the same block
+            await ethers.provider.send("evm_setAutomine", [false]);
+            await ethers.provider.send("evm_setIntervalMining", [0]);
+            
+            await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("20"));
+            await expect(tokenContract.connect(receiver2).transfer(receiverAddress, ethers.parseEther("20"))).to.be.revertedWithCustomError(tokenContract, "BotDetected()");
+            await ethers.provider.send("evm_setAutomine", [true]);
+            await ethers.provider.send("evm_mine", []);
+        });
+        
+        it("Should not let a whale to trade", async function () {
             const options:Options = {
-                maxAmountPerTrade: 100,
-                maxAmountTotal: 1000,
-                timeLimitPerTrade: 10,
-                activePeriod: 100,
-                activePeriodStarted: 0,
+                maxAmountPerTrade: 100n,
+                maxAmountTotal: 1000n,
+                timeLimitPerTrade: 10n,
+                activePeriod: 100n,
+                activePeriodStarted: 0n,
                 active: true
             };
             await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
@@ -166,16 +185,30 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
                 options,
                 {value: ethers.parseEther("0.1")}
             );
+       
+            await expect(tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("200"))).to.be.revertedWithCustomError(tokenContract, "WhaleDetected()");
+            
         });
-        
-        it("Should not let a bot to trade", async function () {
-            await tokenContract.connect(tokenCreator).transfer(receiverAddress, ethers.parseEther("1000"));
-            await ethers.provider.send("evm_setAutomine", [false]);
-            await ethers.provider.send("evm_setIntervalMining", [0]);
-            await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("100"));
-            await expect(tokenContract.connect(receiver2).transfer(receiverAddress, ethers.parseEther("100"))).to.be.revertedWithCustomError(tokenContract, "BotDetected()");
-            await ethers.provider.send("evm_mine", []);
+        it("It should let a trade if the wallet is exempt", async function () {
+            const options:Options = {
+                maxAmountPerTrade: 100n,
+                maxAmountTotal: 1000n,
+                timeLimitPerTrade: 10n,
+                activePeriod: 100n,
+                activePeriodStarted: 0n,
+                active: true
+            };
+            await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+                salt,
+                tokenAddress,
+                options,
+                {value: ethers.parseEther("0.1")}
+            );
+            await antiWhale.connect(tokenCreator).setExempt(tokenAddress, receiver2Address, true);
+            await tokenContract.connect(receiver).transfer(receiver2Address, ethers.parseEther("200"));
+            const balance = await tokenContract.balanceOf(receiver2Address);
+            expect(balance).to.be.equal(ethers.parseEther("200"));
         });
-        
+    
     });
 });
