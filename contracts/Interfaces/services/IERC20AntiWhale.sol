@@ -30,7 +30,7 @@ interface IERC20AntiWhale {
     /// @param projectId the project id
     /// @param _address the token address to register
     /// @param _options the options as Options struct
-    function registerCanUseAntiWhale(bytes32 projectId, address _address, Options memory _options) external payable;
+    function setCanUseAntiWhale(bytes32 projectId, address _address, Options memory _options) external payable;
     /// 
     /// @param _address the token address
     /// @param _maxAmountPerTrade the maximum amount per trade

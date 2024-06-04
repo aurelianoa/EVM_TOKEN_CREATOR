@@ -124,7 +124,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
         
     });
     it("Should be able to register and pay for the AntiBot", async function () {
-        await antiBot.connect(tokenCreator).registerCanUseAntiBot(
+        await antiBot.connect(tokenCreator).setCanUseAntiBot(
             salt,
             tokenAddress,
             {value: ethers.parseEther("0.1")}
@@ -140,7 +140,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
             activePeriodStarted: 0n,
             active: true
         };
-        await antiWhale.connect(tokenCreator).registerCanUseAntiWhale(
+        await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
             salt,
             tokenAddress,
             options,
@@ -156,7 +156,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
         });
         
         it("Should not let a bot to trade", async function () {
-            await antiBot.connect(tokenCreator).registerCanUseAntiBot(
+            await antiBot.connect(tokenCreator).setCanUseAntiBot(
                 salt,
                 tokenAddress,
                 {value: ethers.parseEther("0.1")}
@@ -183,7 +183,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
                 activePeriodStarted: 0n,
                 active: true
             };
-            await antiWhale.connect(tokenCreator).registerCanUseAntiWhale(
+            await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
                 salt,
                 tokenAddress,
                 options,
@@ -202,7 +202,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
                 activePeriodStarted: 0n,
                 active: true
             };
-            await antiWhale.connect(tokenCreator).registerCanUseAntiWhale(
+            await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
                 salt,
                 tokenAddress,
                 options,

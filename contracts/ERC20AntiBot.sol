@@ -46,7 +46,7 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable {
         canUseAntiBot[_address] = _allowed;
     }
     /// @inheritdoc IERC20AntiBot
-    function registerCanUseAntiBot(bytes32 projectId, address _tokenAddress) external payable onlyProjectOwner(_tokenAddress) {
+    function setCanUseAntiBot(bytes32 projectId, address _tokenAddress) external payable onlyProjectOwner(_tokenAddress) {
         _setCanUseAntiBot(_tokenAddress, true);
         payService(projectId, _tokenAddress, 1);
     }

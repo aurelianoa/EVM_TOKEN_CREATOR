@@ -51,7 +51,7 @@ contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
         canUseAntiWhale[_address] = _options;
     }
     /// @inheritdoc IERC20AntiWhale
-    function registerCanUseAntiWhale(bytes32 projectId, address _tokenAddress, Options memory _options) external payable onlyProjectOwner(_tokenAddress) {
+    function setCanUseAntiWhale(bytes32 projectId, address _tokenAddress, Options memory _options) external payable onlyProjectOwner(_tokenAddress) {
         _options.active = true;
         _options.activePeriodStarted = block.timestamp;
         _setCanUseAntiWhale(_tokenAddress, _options);
