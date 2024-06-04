@@ -16,7 +16,7 @@ import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
 
     /// mappings
-    mapping(address => uint256) private buyBlock;
+     mapping(address => mapping (address => uint256)) private buyBlock;
     mapping(address => Options) private canUseAntiWhale;
     mapping(address => mapping(address => bool)) public exempts;
 
@@ -32,22 +32,22 @@ contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
     }
 
     /// @inheritdoc IERC20AntiWhale
-    function isWhaleDetected(address _token, address _to, uint256 _amount) public view returns(bool) {
-        if(isExempt(_token, _to)) return false;
+    function isWhaleDetected(address _to, uint256 _amount) public view returns(bool) {
+        if(isExempt(msg.sender, _to)) return false;
         
         bool isWhale = false;
-        if (isActive(_token)) {
-            if(_amount > canUseAntiWhale[_token].maxAmountPerTrade) isWhale = true;
-            if(_amount + IERC20(_token).balanceOf(_to) > canUseAntiWhale[_token].maxAmountTotal) isWhale = true;
-            if(block.timestamp < buyBlock[_to] + canUseAntiWhale[_token].timeLimitPerTrade) isWhale = true;
+        if (isActive(msg.sender)) {
+            if(_amount > canUseAntiWhale[msg.sender].maxAmountPerTrade) isWhale = true;
+            if(_amount + IERC20(msg.sender).balanceOf(_to) > canUseAntiWhale[msg.sender].maxAmountTotal) isWhale = true;
+            if(block.timestamp < buyBlock[msg.sender][_to] + canUseAntiWhale[msg.sender].timeLimitPerTrade) isWhale = true;
         }
         return isWhale;
         
     }
     /// @inheritdoc IERC20AntiWhale
-    function registerBlockTimeStamp(address _token, address _to) public {
-        if (isActive(_token)){
-            buyBlock[_to] = block.timestamp;
+    function registerBlockTimeStamp(address _to) external {
+        if (isActive(msg.sender)){
+            buyBlock[msg.sender][_to] = block.timestamp;
         }
     }
     /// set a token address to be registered in the AntiWhale

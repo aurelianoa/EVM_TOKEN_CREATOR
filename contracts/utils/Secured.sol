@@ -15,13 +15,13 @@ abstract contract Secured {
         antiBot = _antiBot;
     }
     modifier noBots(address _from) {
-        if(IERC20AntiBot(antiBot).isBotDetected(address(this), _from)) 
+        if(IERC20AntiBot(antiBot).isBotDetected(_from)) 
             revert BotDetected();
         _;
     }
     /// Registers the block number of the receiver
     /// @param _to the address to register
     function registerBlock(address _to) internal {
-        IERC20AntiBot(antiBot).registerBlock(address(this), _to);
+        IERC20AntiBot(antiBot).registerBlock(_to);
     }
 }
