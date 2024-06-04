@@ -20,14 +20,12 @@ interface IERC20AntiWhale {
     error TokenNotActiveOnAntiWhale();    
 
     /// 
-    /// @param _tokenAddress the token address
     /// @param _to the address to check
     /// @param _amount the amount to check
-    function isWhaleDetected(address _tokenAddress, address _to, uint256 _amount) external returns(bool);
+    function isWhaleDetected(address _to, uint256 _amount) external returns(bool);
     /// 
-    /// @param _tokenAddress the token address
     /// @param _to the address to register
-    function registerBlockTimeStamp(address _tokenAddress, address _to) external;
+    function registerBlockTimeStamp(address _to) external;
     /// 
     /// @param projectId the project id
     /// @param _address the token address to register
