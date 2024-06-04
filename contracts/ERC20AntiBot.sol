@@ -32,6 +32,8 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
 
     /// @inheritdoc IERC20AntiBot
     function isBotDetected(address _token, address _from) public view returns(bool) {
+        if(isExempt(_token, _from)) return false;
+
         if (isRegistered(_token)) {
             return (buyBlock[_token][_from] == block.number);
         }
@@ -43,7 +45,7 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
             buyBlock[_token][_to] = block.number;
         }
     }
-    /// set a token address to be registered in the AntiBot
+    /// set a token address to be registered in the AntiBot 
     /// @param _address the address to check
     /// @param _allowed the allowed status
     function _setCanUseAntiBot(address _address, bool _allowed) internal {
