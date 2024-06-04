@@ -74,8 +74,6 @@ describe("ERC20 Token deploy and pay", function () {
         serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
         await payments.addService(serviceNameId, ethers.parseEther("0.1"));
         await payments.setService(serviceNameId, true);
-        
-        
     });
     it("should deploy and pay for the service", async function () {
         // Deploy ERC20 Template
@@ -102,7 +100,7 @@ describe("ERC20 Token deploy and pay", function () {
                     initialSupply,
                     tax
                 ]).slice(2);
-        await factory.deployContractAndPay(projectId, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.deployContract(projectId, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;

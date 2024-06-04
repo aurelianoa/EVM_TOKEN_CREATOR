@@ -45,6 +45,7 @@ describe("ERC20 Token", function () {
     const serviceName = "ERC20CreationFee";
     const antibotServiceName = "ERC20AntiBot";
     const antiWhaleServiceName = "ERC20AntiWhale";
+    let serviceNameId: string;
 
     beforeEach(async function () {
         [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
@@ -70,6 +71,9 @@ describe("ERC20 Token", function () {
         antiWhale = await antiWhaleFactory.deploy(indexerAddress, paymentsAdress, antiWhaleServiceName);
         antiWhaleAddress = await antiWhale.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
+        serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
+        await payments.addService(serviceNameId, ethers.parseEther("0.1"));
+        await payments.setService(serviceNameId, true);
         // Deploy ERC20 Template
         const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
         const ERC20Token = ERC20Template__factory.bytecode;
@@ -95,7 +99,7 @@ describe("ERC20 Token", function () {
                     initialSupply,
                     tax
                 ]).slice(2);
-        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;

@@ -10,10 +10,9 @@ pragma solidity ^0.8.24;
 import { IERC20AntiWhale } from "./interfaces/services/IERC20AntiWhale.sol";
 import { Indexable } from "./utils/Indexable.sol";
 import { Payable } from "./utils/Payable.sol";
-import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
+contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
 
     /// mappings
     mapping(address => uint256) private buyBlock;
@@ -25,11 +24,6 @@ contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
         address _payments,
         string memory _serviceId
     ) Indexable(_indexer) Payable(_payments, _serviceId) {}
-
-    modifier onlyProjectOwner(address _address) {
-        if(getProjectAddressOwner(_address) != msg.sender) revert NotPtojectOwner();
-        _;
-    }
 
     /// @inheritdoc IERC20AntiWhale
     function isWhaleDetected(address _token, address _to, uint256 _amount) public view returns(bool) {
@@ -57,11 +51,7 @@ contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
         canUseAntiWhale[_address] = _options;
     }
     /// @inheritdoc IERC20AntiWhale
-    function setCanUseAntiWhale(address _address, Options memory _options) external onlyAuthorizedOperator {
-        _setCanUseAntiWhale(_address, _options);
-    }
-    /// @inheritdoc IERC20AntiWhale
-    function registerCanUseAntiWhaleAndPay(bytes32 projectId, address _tokenAddress, Options memory _options) external payable onlyProjectOwner(_tokenAddress) {
+    function registerCanUseAntiWhale(bytes32 projectId, address _tokenAddress, Options memory _options) external payable onlyProjectOwner(_tokenAddress) {
         _options.active = true;
         _options.activePeriodStarted = block.timestamp;
         _setCanUseAntiWhale(_tokenAddress, _options);

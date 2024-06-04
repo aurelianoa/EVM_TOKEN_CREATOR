@@ -9,34 +9,20 @@ pragma solidity ^0.8.24;
 /// @author Smithii
 /// @notice This contract is used to send multiple tokens ERC20 to multiple addresses
 
-import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 import { Payable } from "./utils/Payable.sol";
 
-contract ERC20TokenMultiSender is Authorized, Payable {
+contract ERC20TokenMultiSender is Payable {
 
     constructor(address _payments, string memory _serviceId) 
     Payable(_payments, _serviceId) {}
 
-    /// AirDrop tokens
-    /// @param _token the token address
-    /// @param _addresses the addresses to send the tokens
-    /// @param _amounts the amounts to send to each address
-    /// @param _totalAmount the total amount to send
-    function airdropTokens(
-        address _token,
-        address[] calldata _addresses,
-        uint256[] calldata _amounts,
-        uint256 _totalAmount
-    ) external payable onlyAuthorizedOperator {
-        _airdropTokens(_token, _addresses, _amounts, _totalAmount);
-    }
     /// AirDrop tokens and pay the service fee
     /// @param _projectId the project id
     /// @param _token the token address
     /// @param _addresses the addresses to send the tokens
     /// @param _amounts the amounts to send to each address
     /// @param _totalAmount the total amount to send
-    function airdropTokensAndPay(
+    function airdropTokens(
         bytes32 _projectId,
         address _token,
         address[] calldata _addresses,

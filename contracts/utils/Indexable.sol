@@ -14,6 +14,10 @@ abstract contract Indexable {
     constructor(address _indexer) {
         indexer = _indexer;
     }
+    modifier onlyProjectOwner(address _address) {
+        if(getProjectAddressOwner(_address) != msg.sender) revert NotPtojectOwner();
+        _;
+    }
     /// Registers the project in the Indexer
     /// @param _projectId the project id
     /// @param _owner the owner of the project
