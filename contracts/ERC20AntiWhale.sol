@@ -44,8 +44,10 @@ contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
         return isWhale;
         
     }
-    /// @inheritdoc IERC20AntiWhale
-    function registerBlockTimeStamp(address _token, address _to) public {
+    /// registers the block timestamp of the receiver
+    /// @param _token the token address
+    /// @param _to the address to register
+    function registerBlockTimeStamp(address _token, address _to) private {
         if (isActive(_token)){
             buyBlock[_to] = block.timestamp;
         }
