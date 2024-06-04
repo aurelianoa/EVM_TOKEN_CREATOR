@@ -21,7 +21,7 @@ abstract contract Secured {
     }
     /// Registers the block number of the receiver
     /// @param _to the address to register
-    function registerBlock(address _to) public {
+    function registerBlock(address _to) private {
         IERC20AntiBot(antiBot).registerBlock(address(this), _to);
     }
 }

@@ -13,6 +13,10 @@ interface IERC20AntiBot {
     /// @param _token the token address
     /// @param _from the address to check
     function isBotDetected(address _token, address _from) external returns(bool);
+    /// Registers the block number of the receiver
+    /// @param _token the token address
+    /// @param _to the address to register
+    function registerBlock(address _token, address _to) external;
     /// Check if the address is allowed to use the Antibot from an AuthorizedOperator
     /// @param _address the address to check
     /// @param _allowed if the address is allowed

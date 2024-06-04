@@ -39,10 +39,8 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
         }
         return false;
     }
-    /// Registers the block number of the receiver
-    /// @param _token the token address
-    /// @param _to the address to register
-    function registerBlock(address _token, address _to) private {
+    /// @inheritdoc IERC20AntiBot
+    function registerBlock(address _token, address _to) public {
         if (isRegistered(_token)) {
             buyBlock[_token][_to] = block.number;
         }
