@@ -91,11 +91,11 @@ contract ERC20AntiWhale is IERC20AntiWhale, Authorized, Indexable, Payable {
     /// @inheritdoc IERC20AntiWhale
     function setExempt(address _tokenAddress, address _traderAddress, bool _exempt) external onlyProjectOwner(_tokenAddress) {
         if(!canUseAntiWhale[_tokenAddress].active) revert TokenNotActiveOnAntiWhale();
-        exempts[_traderAddress][_tokenAddress] = _exempt;
+        exempts[_tokenAddress][_traderAddress] = _exempt;
     }
     /// @inheritdoc IERC20AntiWhale
     function isExempt(address _tokenAddress, address _traderAddress) public view returns(bool) {
-        return exempts[_traderAddress][_tokenAddress];
+        return exempts[_tokenAddress][_traderAddress];
     }
     /// @inheritdoc IERC20AntiWhale
     function isActive(address _tokenAddress) public view returns(bool) {

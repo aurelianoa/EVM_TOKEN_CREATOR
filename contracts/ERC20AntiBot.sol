@@ -46,10 +46,10 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
         }
     }
     /// set a token address to be registered in the AntiBot 
-    /// @param _address the address to check
+    /// @param _tokenAddress the address to check
     /// @param _allowed the allowed status
-    function _setCanUseAntiBot(address _address, bool _allowed) internal {
-        canUseAntiBot[_address] = _allowed;
+    function _setCanUseAntiBot(address _tokenAddress, bool _allowed) internal {
+        canUseAntiBot[_tokenAddress] = _allowed;
     }
     /// @inheritdoc IERC20AntiBot
     function setCanUseAntiBot(address _address, bool _allowed) external onlyAuthorizedOperator {
@@ -63,11 +63,11 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
     /// @inheritdoc IERC20AntiBot
     function setExempt(address _tokenAddress, address _traderAddress, bool _exempt) external onlyProjectOwner(_tokenAddress) {
         if(!canUseAntiBot[_tokenAddress]) revert TokenNotActiveOnAntiBot();
-        exempts[_traderAddress][_tokenAddress] = _exempt;
+        exempts[_tokenAddress][_traderAddress] = _exempt;
     }
     /// @inheritdoc IERC20AntiBot
     function isExempt(address _tokenAddress, address _traderAddress) public view returns(bool) {
-        return exempts[_traderAddress][_tokenAddress];
+        return exempts[_tokenAddress][_traderAddress];
     }
     /// @inheritdoc IERC20AntiBot
     function isRegistered(address _address) public view returns(bool) {
