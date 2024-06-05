@@ -27,14 +27,10 @@ interface IERC20AntiWhale {
     /// @param _to the address to register
     function registerBlockTimeStamp(address _to) external;
     /// 
-    /// @param _address the address to check
-    /// @param _options the options for anti whale
-    function setCanUseAntiWhale(address _address, Options memory _options) external;
-    /// 
     /// @param projectId the project id
     /// @param _address the token address to register
     /// @param _options the options as Options struct
-    function registerCanUseAntiWhaleAndPay(bytes32 projectId, address _address, Options memory _options) external payable;
+    function setCanUseAntiWhale(bytes32 projectId, address _address, Options memory _options) external payable;
     /// 
     /// @param _address the token address
     /// @param _maxAmountPerTrade the maximum amount per trade

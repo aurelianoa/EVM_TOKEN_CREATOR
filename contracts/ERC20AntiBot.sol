@@ -8,12 +8,11 @@ pragma solidity ^0.8.24;
 /// @author Smithii
 
 import { IERC20AntiBot } from "./interfaces/services/IERC20AntiBot.sol";
-import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
 import { Indexable } from "./utils/Indexable.sol";
 import { Payable } from "./utils/Payable.sol";
 
 
-contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
+contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable {
     constructor(
         address _indexer,
         address _payments,
@@ -24,11 +23,6 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
     mapping(address => mapping (address => uint256)) private buyBlock;
     mapping(address => bool) private canUseAntiBot;
     mapping(address => mapping(address => bool)) public exempts;
-
-    modifier onlyProjectOwner(address _address) {
-        if(getProjectAddressOwner(_address) != msg.sender) revert NotPtojectOwner();
-        _;
-    }
 
     /// @inheritdoc IERC20AntiBot
     function isBotDetected(address _from) public view returns(bool) {
@@ -52,11 +46,7 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable, Authorized {
         canUseAntiBot[_tokenAddress] = _allowed;
     }
     /// @inheritdoc IERC20AntiBot
-    function setCanUseAntiBot(address _address, bool _allowed) external onlyAuthorizedOperator {
-        _setCanUseAntiBot(_address, _allowed);
-    }
-    /// @inheritdoc IERC20AntiBot
-    function registerCanUseAntiBotAndPay(bytes32 projectId, address _tokenAddress) external payable onlyProjectOwner(_tokenAddress) {
+    function setCanUseAntiBot(bytes32 projectId, address _tokenAddress) external payable onlyProjectOwner(_tokenAddress) {
         _setCanUseAntiBot(_tokenAddress, true);
         payService(projectId, _tokenAddress, 1);
     }

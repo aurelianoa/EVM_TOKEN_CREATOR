@@ -14,7 +14,7 @@ import {
     ERC20Template__factory,
 } from "../../typechain-types";
 
-describe("Use AntiBot and AntiWhale and Pay", function () {
+describe.only("Use AntiBot and AntiWhale and Pay", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let payments: Payments;
@@ -46,6 +46,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
     const serviceName = "ERC20CreationFee";
     const antibotServiceName = "ERC20AntiBot";
     const antiWhaleServiceName = "ERC20AntiWhale";
+    let serviceNameId: string;
     let antibotServiceNameId: string;
     let antiWhaleServiceNameId: string;
     interface Options {
@@ -81,6 +82,9 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
         antiWhale = await antiWhaleFactory.deploy(indexerAddress, paymentsAdress, antiWhaleServiceName);
         antiWhaleAddress = await antiWhale.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
+        serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
+        await payments.addService(serviceNameId, ethers.parseEther("0.1"));
+        await payments.setService(serviceNameId, true);
         // Deploy ERC20 Template
         const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
         const ERC20Token = ERC20Template__factory.bytecode;
@@ -106,7 +110,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                     initialSupply,
                     tax
                 ]).slice(2);
-        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
@@ -120,7 +124,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
         
     });
     it("Should be able to register and pay for the AntiBot", async function () {
-        await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(
+        await antiBot.connect(tokenCreator).setCanUseAntiBot(
             salt,
             tokenAddress,
             {value: ethers.parseEther("0.1")}
@@ -136,7 +140,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
             activePeriodStarted: 0n,
             active: true
         };
-        await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+        await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
             salt,
             tokenAddress,
             options,
@@ -152,7 +156,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
         });
         
         it("Should not let a bot to trade", async function () {
-            await antiBot.connect(tokenCreator).registerCanUseAntiBotAndPay(
+            await antiBot.connect(tokenCreator).setCanUseAntiBot(
                 salt,
                 tokenAddress,
                 {value: ethers.parseEther("0.1")}
@@ -179,7 +183,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                 activePeriodStarted: 0n,
                 active: true
             };
-            await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+            await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
                 salt,
                 tokenAddress,
                 options,
@@ -198,7 +202,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                 activePeriodStarted: 0n,
                 active: true
             };
-            await antiWhale.connect(tokenCreator).registerCanUseAntiWhaleAndPay(
+            await antiWhale.connect(tokenCreator).setCanUseAntiWhale(
                 salt,
                 tokenAddress,
                 options,

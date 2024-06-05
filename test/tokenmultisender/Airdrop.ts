@@ -65,6 +65,9 @@ describe("AirDrop", function () {
         factory = await Factory.deploy(indexerAddress, paymentsAddress, serviceName);
         factoryAddress = await factory.getAddress();
         await indexer.setAuthorizedOperator(factoryAddress, true);
+        serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
+        await payments.addService(serviceNameId, ethers.parseEther("0.1"));
+        await payments.setService(serviceNameId, true);
         projectId =  ethers.solidityPackedKeccak256(['string'], [projectName]);
         const abiCoder  = ethers.AbiCoder.defaultAbiCoder();
         const ERC20ByteCodeWithArgs =
@@ -73,7 +76,7 @@ describe("AirDrop", function () {
                 ["string", "string", "address"],
                 ["MyToken", "MTK", tokenCreatorAddress]
             ).slice(2);
-        await factory.deployContract(projectId, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20");
+        await factory.deployContract(projectId, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const tokenMultiSenderFactory = await ethers.getContractFactory("ERC20TokenMultiSender");
         tokenMultiSender = await tokenMultiSenderFactory.deploy(paymentsAddress, aidropServiceName);
@@ -85,6 +88,7 @@ describe("AirDrop", function () {
         await payments.setService(airdropServiceNameId, true);
         const tokenContractFactory = await ethers.getContractFactory("ERC20Mock");
         tokenContract = tokenContractFactory.attach(tokenAddress) as ERC20Mock;
+        
     });
     
     it("Should send tokens to multiple addresses paying for the service", async function () {
@@ -96,7 +100,7 @@ describe("AirDrop", function () {
         /// aprove the tokenMultiSender to spend the tokens
         await tokenContract.connect(tokenCreator).approve(tokenMultiSenderAddress, ethers.parseEther("10"));
         
-        await tokenMultiSender.connect(tokenCreator).airdropTokensAndPay(
+        await tokenMultiSender.connect(tokenCreator).airdropTokens(
             projectId,
             tokenAddress,
             receiversAddresses,

@@ -40,12 +40,15 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
         if(invoices[_projectId][_contract][_serviceId].timestamp != 0) revert ServiceAlreadyPaid(_projectId, _contract, _serviceId);
 
         invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], _qty, total, block.timestamp);
+
+        emit ServicePaid(_projectId, _contract, _serviceId, msg.sender, total, block.timestamp);
     }
     /// @inheritdoc IPayments
     function withdraw(bytes32 _projectId, address _contract, bytes32 _serviceId, address payable _to) public onlyAuthorizedAdmin {
         Invoice memory invoice = invoices[_projectId][_contract][_serviceId];
         _to.transfer(invoice.total);
-        emit ServicePaid(_projectId, _contract, _serviceId, invoice.user, invoice.total, invoice.timestamp);
+
+        emit ServiceWithdraw(_projectId, _contract, _serviceId, invoice.user, invoice.total, invoice.timestamp);
     }
 
     /// @inheritdoc IPayments

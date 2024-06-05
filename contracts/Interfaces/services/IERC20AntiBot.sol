@@ -15,14 +15,10 @@ interface IERC20AntiBot {
     /// Registers the block number of the receiver
     /// @param _to the address to register
     function registerBlock(address _to) external;
-    /// Check if the address is allowed to use the Antibot from an AuthorizedOperator
-    /// @param _address the address to check
-    /// @param _allowed if the address is allowed
-    function setCanUseAntiBot(address _address, bool _allowed) external;
     /// Registers and pay for a token address to use the Antibot
     /// @param projectId the project id
     /// @param _tokenAddress the address to register
-    function registerCanUseAntiBotAndPay(bytes32 projectId, address _tokenAddress) external payable;
+    function setCanUseAntiBot(bytes32 projectId, address _tokenAddress) external payable;
     /// Set the exempt status of a trader
     /// @param _tokenAddress the token address
     /// @param _traderAddress the trader address

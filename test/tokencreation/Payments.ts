@@ -48,7 +48,7 @@ describe("Payments", function () {
             const random = "MyProject2024!"
             const salt =  ethers.solidityPackedKeccak256(['string'], [random]);
             const ERC20ByteCode = ERC20MockNoArgs__factory.bytecode;
-            await factory.connect(tokenCreator).deployContractAndPay(salt, tokenCreatorAddress, ERC20ByteCode, "ERC20", {value: ethers.parseEther("0.1")});
+            await factory.connect(tokenCreator).deployContract(salt, tokenCreatorAddress, ERC20ByteCode, "ERC20", {value: ethers.parseEther("0.1")});
             expect(await ethers.provider.getBalance(paymentsAddress)).to.be.equal(ethers.parseEther("0.1"));
         });
     });
