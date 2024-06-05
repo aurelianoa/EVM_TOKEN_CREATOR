@@ -44,9 +44,9 @@ interface IERC20AntiWhale {
     /// @param _timeLimitPerTrade the time limit per trade
     function setTimeLimitPerTrade(address _address, uint256 _timeLimitPerTrade) external;
     /// 
-    /// @param _address the token address
-    /// @param _activePeriod the active period ofthe options to be applied
-    function setActivePeriod(address _address, uint256 _activePeriod) external;
+    /// @param _tokenAddress the token address
+    /// @param _activePeriod the active period of the options to be applied
+    function setActivePeriod(address _tokenAddress, uint256 _activePeriod) external;
     /// Set the exempt status of a trader
     /// @param _tokenAddress the token address
     /// @param _traderAddress the trader address

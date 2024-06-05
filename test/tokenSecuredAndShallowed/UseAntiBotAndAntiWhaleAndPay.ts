@@ -129,7 +129,7 @@ describe.only("Use AntiBot and AntiWhale and Pay", function () {
             tokenAddress,
             {value: ethers.parseEther("0.1")}
         );
-        expect(await antiBot.isRegistered(tokenAddress)).to.be.true;
+        expect(await antiBot.isActive(tokenAddress)).to.be.true;
     });
     it("Should be able to register and pay for the AntiWhale", async function () {
         const options:Options = {

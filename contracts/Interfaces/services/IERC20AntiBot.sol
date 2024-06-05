@@ -7,6 +7,10 @@ pragma solidity ^0.8.24;
 /// @author Smithii
 
 interface IERC20AntiBot {
+    struct Options {
+        bool applied;
+        bool active;
+    }
     /// errors
     error TokenNotActiveOnAntiBot();
     /// 
@@ -28,8 +32,12 @@ interface IERC20AntiBot {
     /// @param _tokenAddress the token address
     /// @param _traderAddress the trader address
     function isExempt(address _tokenAddress, address _traderAddress) external returns(bool);
-    /// Check if the token address is registered to use the Antibot
+    /// 
+    /// @param _tokenAddress the token address
+    /// @param _active the active oft he options to be applied
+    function setActive(address _tokenAddress, bool _active) external;
+    /// Check if the token address is active to use the Antibot
     /// @param _tokenAddress the address to check
-    function isRegistered(address _tokenAddress) external returns(bool);
+    function isActive(address _tokenAddress) external returns(bool);
 
 }

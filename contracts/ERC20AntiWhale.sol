@@ -15,7 +15,7 @@ import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
 
     /// mappings
-     mapping(address => mapping (address => uint256)) private buyBlock;
+    mapping(address => mapping (address => uint256)) private buyBlock;
     mapping(address => Options) private canUseAntiWhale;
     mapping(address => mapping(address => bool)) public exempts;
 
