@@ -32,11 +32,13 @@ const config: HardhatUserConfig = {
       gas: "auto"
     },
     sepolia: {
+      chainId: 11155111,
       url: process.env.SEPOLIA_URL || "",
       accounts:
         process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
     },
     mainnet: {
+      chainId: 1,
       url: process.env.MAINNET_URL || "", // Infura url with projectId
       accounts:
         process.env.PRIVATE_KEY_MAINNET !== undefined
