@@ -15,4 +15,4 @@ export default buildModule("ERC20TokenFactoryLauncher", (m) => {
     const ERC20TokenFactoryV2 = m.contract("ERC20TokenFactory", [indexer, payments, serviceName], {id: "ERC20TokenFactoryV2" });
     
     return { ERC20TokenFactory, ERC20TokenFactoryV2 };
-  });
+});
