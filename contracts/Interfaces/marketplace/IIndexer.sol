@@ -34,10 +34,6 @@ interface IIndexer {
         address _contract,
         string memory _contractType
     ) external;
-    /// Check if the project is registered
-    /// @param _projectAddress address of the project
-    /// @return bool if the proyect is aleady registered
-    function isProjectAddressRegistered(address _projectAddress) external returns(bool);
     /// Check if the ProjectIndex is registered
     /// @param _projectId bytes32 projectId
     /// @return bool if the proyect is aleady registered
@@ -45,7 +41,7 @@ interface IIndexer {
     /// Check if a contract is registered in the project
     /// @param _contract the contract address
     /// @return bool if the proyect is aleady registered`
-    function isProjectRegistered(address _contract) external returns(bool);
+    function isContractRegistered(address _contract) external returns(bool);
     /// @param _projectId the project Index
     function getProjectOwner(bytes32 _projectId) external returns(address);
     /// 

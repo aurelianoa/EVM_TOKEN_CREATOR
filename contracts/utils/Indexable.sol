@@ -33,8 +33,8 @@ abstract contract Indexable {
     }
     /// 
     /// @param _projectAddress the project address
-    function isProjectAddressRegistered(address _projectAddress) public returns(bool) {
-        return IIndexer(indexer).isProjectAddressRegistered(_projectAddress);
+    function isContractRegistered(address _projectAddress) public returns(bool) {
+        return IIndexer(indexer).isContractRegistered(_projectAddress);
     }
     /// 
     /// @param _projectId the project id

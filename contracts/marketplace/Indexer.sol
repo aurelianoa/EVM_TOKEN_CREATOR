@@ -51,9 +51,9 @@ contract Indexer is IIndexer, Authorized {
 
     /// @inheritdoc IIndexer
     function registerProject(bytes32 _projectId, address _owner, address _contract, string memory _contractType) public onlyAuthorizedOperator {
-        if(isProjectIndexRegistered(_projectId)) revert ProjectIndexAlreadyRegistered();
-        if(isProjectRegistered(_contract)) revert ProjectContractAlreadyRegistered();
-        
+        if(isContractRegistered(_contract)) revert ProjectContractAlreadyRegistered();
+        if(isProjectIndexRegistered(_projectId) 
+            && projects[_projectId].owner != _owner) revert ProjectIndexAlreadyRegistered();
         Contract memory _contractInfo = Contract(
             _contract,
             _contractType
@@ -66,15 +66,11 @@ contract Indexer is IIndexer, Authorized {
     }
 
     /// @inheritdoc IIndexer
-    function isProjectAddressRegistered(address _projectAddress) public view returns(bool) {
-        return projects[projectIndex[_projectAddress]].owner != address(0);
-    }
-    /// @inheritdoc IIndexer
     function isProjectIndexRegistered(bytes32 _projectId) public view returns(bool) {
         return projects[_projectId].owner != address(0);
     }
     /// @inheritdoc IIndexer
-    function isProjectRegistered(address _contract) public view returns(bool) {
+    function isContractRegistered(address _contract) public view returns(bool) {
         return projects[projectIndex[_contract]].owner != address(0);
     }
     /// @inheritdoc IIndexer

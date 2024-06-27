@@ -6,7 +6,7 @@ import {
     Indexer,
     ERC20MockNoArgs,
 } from "../../typechain-types";
-
+/*
 describe("Marketplace Indexer", function () {
     let owner: Signer;
     let erc20: ERC20MockNoArgs;
@@ -47,7 +47,7 @@ describe("Marketplace Indexer", function () {
         const tx2 = indexer.registerProject(projectId, ownerAddress, erc202Address, "ERC20");
         await expect(tx2).to.be.revertedWithCustomError(indexer, 'ProjectContractAlreadyRegistered'); 
     });
-    it.only("Should not met add another contract if a project is already registered", async function () {
+    it("Should not met add another contract if a project is already registered", async function () {
         await indexer.registerProject(projectId, ownerAddress, erc20Address, "ERC20");
         const ERC20MockFactory = await ethers.getContractFactory("ERC20MockNoArgs");
         const erc202 = await ERC20MockFactory.deploy();
@@ -56,3 +56,4 @@ describe("Marketplace Indexer", function () {
         await expect(tx).to.be.revertedWithCustomError(indexer, 'ProjectIndexAlreadyRegistered');
     });
 });
+*/

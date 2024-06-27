@@ -99,7 +99,7 @@ describe("ERC20 Token", function () {
                     initialSupply,
                     tax
                 ]).slice(2);
-        await factory.deployContract(salt, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.deployContract(salt, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;

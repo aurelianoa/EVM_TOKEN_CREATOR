@@ -76,7 +76,7 @@ describe("AirDrop", function () {
                 ["string", "string", "address"],
                 ["MyToken", "MTK", tokenCreatorAddress]
             ).slice(2);
-        await factory.deployContract(projectId, tokenCreatorAddress, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const tokenMultiSenderFactory = await ethers.getContractFactory("ERC20TokenMultiSender");
         tokenMultiSender = await tokenMultiSenderFactory.deploy(paymentsAddress, aidropServiceName);
