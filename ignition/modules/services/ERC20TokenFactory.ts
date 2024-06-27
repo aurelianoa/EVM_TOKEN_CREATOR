@@ -3,7 +3,7 @@ import { ethers } from "ethers";
 import { IndexerLauncher } from "../marketplace/Indexer";
 import { PaymentsLauncher } from "../marketplace/Payments";
 
-export default buildModule("ERC20TokenFactoryLauncher", (m) => {
+export const ERC20TokenFactoryLauncher = buildModule("ERC20TokenFactoryLauncher", (m) => {
     const serviceName = "ERC20CreationFee";
     const serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
 
@@ -13,8 +13,7 @@ export default buildModule("ERC20TokenFactoryLauncher", (m) => {
     m.call(payments, "setService", [serviceNameId, true]);
     
     const ERC20TokenFactory = m.contract("ERC20TokenFactory", [indexer, payments, serviceName]);
-    const ERC20TokenFactoryV2 = m.contract("ERC20TokenFactory", [indexer, payments, serviceName], {id: "ERC20TokenFactoryV2" });
     
-    m.call(indexer, "setAuthorizedOperator", [ERC20TokenFactoryV2, true]);
-    return { ERC20TokenFactory, ERC20TokenFactoryV2 };
+    m.call(indexer, "setAuthorizedOperator", [ERC20TokenFactory, true]);
+    return { ERC20TokenFactory };
 });
