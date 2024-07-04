@@ -3,5 +3,6 @@
   "PaymentsLauncher#Payments": "0x745fC5f0B8c492913C7Af774Df285903BdBEEAbF",
   "ERC20TokenFactoryLauncher#ERC20TokenFactory": "0xE55c940a9b202D4D4a0f587A2C8a44A912ae3b5A",
   "ERC20AntiBotLauncher#ERC20AntiBot": "0x33Ee6B9C4aA155e0C4B320329e5de860D105090a",
-  "ERC20AntiWhaleLauncher#ERC20AntiWhale": "0xe299Bf2571cf240F3453a891fbdAD60d5651Dc0F"
+  "ERC20AntiWhaleLauncher#ERC20AntiWhale": "0xe299Bf2571cf240F3453a891fbdAD60d5651Dc0F",
+  "ERC20TokenMultiSenderLauncher#ERC20TokenMultiSender": "0x4c0a04D701bA17DE58456c41Ef1DD2dFeE93b2c0"
 }
