@@ -88,7 +88,8 @@ describe("ERC20 Token", function () {
                     "address",
                     "address",
                     "uint256",
-                    "uint256"
+                    "uint256",
+                    "bool"
                 ], [
                     tokenName,
                     tokenSymbol, 
@@ -97,7 +98,8 @@ describe("ERC20 Token", function () {
                     antiBotAddress,
                     antiWhaleAddress,
                     initialSupply,
-                    tax
+                    tax,
+                    false
                 ]).slice(2);
         await factory.deployContract(salt, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));

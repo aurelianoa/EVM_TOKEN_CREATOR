@@ -50,7 +50,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
     uint256 public initialSupply = 0;
     uint256 public taxFee = 0; // 0 - 100 % tax fee
     address public taxAddress = address(0);
-    bool public isAirdrop = true; 
+    bool public isAirdrop = false; 
 
     mapping (address => bool) public blackList;
     mapping (address => bool) public noTaxable;
@@ -70,7 +70,8 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
         address _antiBot,
         address _antiWhale,
         uint256 _initialSupply,
-        uint256 _taxFee
+        uint256 _taxFee,
+        bool _isAirdrop
     ) ERC20(name, symbol)
         Ownable(_owner) 
         Secured(_antiBot)
@@ -83,6 +84,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
             taxAddress = _taxAddress;
             noTaxable[_owner] = true;
             noTaxable[address(0)] = true;
+            if(_isAirdrop) isAirdrop = true;
             _mint(_owner, initialSupply);
             
     }
