@@ -104,6 +104,7 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
     /// @param _taxAddress the address to receive the tax
     function setTaxAddress(address _taxAddress) external onlyOwner {
         taxAddress = _taxAddress;
+        noTaxable[_taxAddress] = true;
     }
     /// relesae the airdrop mode
     /// @dev set the airdrop mode to false only once
