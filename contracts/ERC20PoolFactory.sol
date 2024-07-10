@@ -208,6 +208,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         }
         payService(_projectId, _token0, 1);
         emit PositionMinted(tokenId, liquidity, amount0, amount1);
+        return (tokenId, liquidity, amount0, amount1);
     }
     /// Collect all fees from a position
     /// @param tokenId The id of the erc721
@@ -239,6 +240,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         // send collected feed back to owner
         _sendToOwner(tokenId, amount0, amount1);
         emit FeesCollected(amount0, amount1);
+        return (amount0, amount1);
     }
 
     /// @notice Transfers funds to owner of NFT
@@ -346,6 +348,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         /// @notice send liquidity back to owner
         _sendToOwner(tokenId, amount0, amount1);
         emit LiquidityDecreased(amount0, amount1);
+        return (amount0, amount1);
     }
 }
 
