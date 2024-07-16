@@ -14,7 +14,7 @@ import {
     ERC20Template__factory,
 } from "../../typechain-types";
 
-describe.only("Use AntiBot and AntiWhale and Pay", function () {
+describe("Airdrop: Use AntiBot and AntiWhale and Pay", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let payments: Payments;

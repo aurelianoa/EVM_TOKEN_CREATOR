@@ -13,6 +13,7 @@ interface IERC20AntiBot {
     }
     /// errors
     error TokenNotActiveOnAntiBot();
+    error TokenAlreadyActiveOnAntiBot();
     /// 
     /// @param _from the address to check
     function isBotDetected(address _from) external returns(bool);
@@ -39,5 +40,7 @@ interface IERC20AntiBot {
     /// Check if the token address is active to use the Antibot
     /// @param _tokenAddress the address to check
     function isActive(address _tokenAddress) external returns(bool);
-
+    /// Get if the token address can use the Antibot
+    /// @param _tokenAddress the address to check
+    function canUse(address _tokenAddress) external returns(bool);
 }

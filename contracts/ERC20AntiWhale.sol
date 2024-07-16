@@ -83,6 +83,7 @@ contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
     }
     /// @inheritdoc IERC20AntiWhale
     function setCanUseAntiWhale(bytes32 projectId, address _tokenAddress, Options memory _options) external payable onlyProjectOwner(_tokenAddress) {
+        if(canUseAntiWhale[_tokenAddress].active) revert TokenAlreadyActiveOnAntiWhale();
         _options.active = true;
         _options.activePeriodStarted = block.timestamp;
         _setCanUseAntiWhale(_tokenAddress, _options);
@@ -122,5 +123,9 @@ contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
     function isActive(address _tokenAddress) public view returns(bool) {
         if(!canUseAntiWhale[_tokenAddress].active) return false;
         return block.timestamp < canUseAntiWhale[_tokenAddress].activePeriodStarted + canUseAntiWhale[_tokenAddress].activePeriod;
+    }
+    /// @inheritdoc IERC20AntiWhale
+    function canUse(address _tokenAddress) public view returns(bool) {
+        return canUseAntiWhale[_tokenAddress].active;
     }
 }

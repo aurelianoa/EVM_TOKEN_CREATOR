@@ -78,6 +78,7 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable {
     }
     /// @inheritdoc IERC20AntiBot
     function setCanUseAntiBot(bytes32 projectId, address _tokenAddress) external payable onlyProjectOwner(_tokenAddress) {
+        if(canUseAntiBot[_tokenAddress].active) revert TokenAlreadyActiveOnAntiBot();
         Options memory _options = Options(true, true);
         _setCanUseAntiBot(_tokenAddress, _options);
         payService(projectId, _tokenAddress, 1);
@@ -100,6 +101,10 @@ contract ERC20AntiBot is IERC20AntiBot, Payable, Indexable {
     function isActive(address _tokenAddress) public view returns(bool) {
         if(!canUseAntiBot[_tokenAddress].active) return false;
         return canUseAntiBot[_tokenAddress].applied;
+    }
+    /// @inheritdoc IERC20AntiBot
+    function canUse(address _tokenAddress) public view returns(bool) {
+        return canUseAntiBot[_tokenAddress].active;
     }
 
 }

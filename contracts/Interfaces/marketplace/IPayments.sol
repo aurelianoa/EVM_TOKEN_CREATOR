@@ -27,7 +27,7 @@ interface IPayments {
     event ServiceAdded(bytes32 serviceId, string name, uint256 price);
     event ServiceSet(bytes32 serviceId, bool active);
     event ServicePaid(bytes32 projectId, address contractAddress, bytes32 serviceId, address user, uint256 amount, uint256 timestamp);
-    event ServiceWithdraw(bytes32 projectId, address contractAddress, bytes32 serviceId, address user, uint256 amount, uint256 timestamp);
+    event ServiceWithdraw(bytes32 projectId, address contractAddress, bytes32 serviceId, uint256 amount);
 
     /// Errors
     error ServiceNotActive(bytes32 serviceId);

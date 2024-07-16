@@ -48,7 +48,7 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
     /// projectId from indexer => contract address => serviceId => Invoice
     mapping (bytes32 => 
         mapping(address => 
-            mapping(bytes32 => Invoice))) public invoices;
+            mapping(bytes32 => Invoice[]))) public invoices;
 
 
     constructor() {}
@@ -67,18 +67,22 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
         uint256 total = services[_serviceId].pricePerItem * _qty;
         if(msg.value != total) revert InvalidTotalAmount();
         /// prevent double payment
-        if(invoices[_projectId][_contract][_serviceId].timestamp != 0) revert ServiceAlreadyPaid(_projectId, _contract, _serviceId);
-
-        invoices[_projectId][_contract][_serviceId] = Invoice(msg.sender, services[_serviceId], _qty, total, block.timestamp);
+        //if(invoices[_projectId][_contract][_serviceId].timestamp != 0) revert ServiceAlreadyPaid(_projectId, _contract, _serviceId);
+        Invoice memory invoice  = Invoice(msg.sender, services[_serviceId], _qty, total, block.timestamp);
+        invoices[_projectId][_contract][_serviceId].push(invoice);
 
         emit ServicePaid(_projectId, _contract, _serviceId, msg.sender, total, block.timestamp);
     }
     /// @inheritdoc IPayments
     function withdraw(bytes32 _projectId, address _contract, bytes32 _serviceId, address payable _to) public onlyAuthorizedAdmin {
-        Invoice memory invoice = invoices[_projectId][_contract][_serviceId];
-        _to.transfer(invoice.total);
+        Invoice[] memory _invoices = invoices[_projectId][_contract][_serviceId];
+        uint256 total = 0;
+        for(uint256 i = 0; i < _invoices.length; i++) {
+            total += _invoices[i].total;
+        }
+        _to.transfer(total);
 
-        emit ServiceWithdraw(_projectId, _contract, _serviceId, invoice.user, invoice.total, invoice.timestamp);
+        emit ServiceWithdraw(_projectId, _contract, _serviceId, total);
     }
 
     /// @inheritdoc IPayments

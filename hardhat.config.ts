@@ -29,7 +29,11 @@ const config: HardhatUserConfig = {
   },
   networks: {
     hardhat: {
-      gas: "auto"
+      gas: "auto",
+      forking: {
+        url: "https://mainnet.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
+        blockNumber: 6298465
+      }
     },
     sepolia: {
       chainId: 11155111,

@@ -17,8 +17,8 @@ interface IERC20AntiWhale {
         bool active;
     }
     /// errors
-    error TokenNotActiveOnAntiWhale();    
-
+    error TokenNotActiveOnAntiWhale();
+    error TokenAlreadyActiveOnAntiWhale();    
     /// 
     /// @param _to the address to check
     /// @param _amount the amount to check
@@ -59,5 +59,8 @@ interface IERC20AntiWhale {
     /// 
     /// @param _tokenAddress the token address
     function isActive(address _tokenAddress) external returns(bool);
+    /// Get if the token address can use the AntiWhale
+    /// @param _tokenAddress the address to check
+    function canUse(address _tokenAddress) external returns(bool);
 
 }

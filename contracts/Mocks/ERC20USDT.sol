@@ -6,6 +6,6 @@ import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 
 contract USDT is ERC20, Ownable {
     constructor() ERC20("Tether USD TEST", "USDTT") Ownable(msg.sender) {
-        _mint(msg.sender, 1000_000_000 * 10 ** 6);
+        _mint(msg.sender, 1000000000 * 10 ** 18);
     }
 }
