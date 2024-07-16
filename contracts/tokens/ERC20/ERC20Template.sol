@@ -32,35 +32,40 @@ pragma solidity ^0.8.24;
 
 */
 /**
-* ERC20Template contract
-*/
+ * ERC20Template contract
+ */
 
 /// @author Smithii
 
-import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import { ERC20Burnable } from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
-import { Pausable } from "@openzeppelin/contracts/utils/Pausable.sol";
-import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
-import { Secured } from "../../utils/Secured.sol";
-import { Shallowed } from "../../utils/Shallowed.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {ERC20Burnable} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Secured} from "../../utils/Secured.sol";
+import {Shallowed} from "../../utils/Shallowed.sol";
 
-contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shallowed {
-
+contract ERC20Template is
+    ERC20,
+    ERC20Burnable,
+    Pausable,
+    Ownable,
+    Secured,
+    Shallowed
+{
     uint256 public constant DECIMALS = 1 * 10 ** 18;
     uint256 public initialSupply = 0;
     uint256 public taxFee = 0; // 0 - 100 % tax fee
     address public taxAddress = address(0);
-    bool public isAirdrop = false; 
+    bool public isAirdrop = false;
 
-    mapping (address => bool) public blackList;
-    mapping (address => bool) public noTaxable;
+    mapping(address => bool) public blackList;
+    mapping(address => bool) public noTaxable;
 
     /// Errors
 
     error InvalidInitialSupply();
     error InvalidTaxFee();
     error BlacklistedAddress(address _address);
-
 
     constructor(
         string memory name,
@@ -72,21 +77,22 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
         uint256 _initialSupply,
         uint256 _taxFee,
         bool _isAirdrop
-    ) ERC20(name, symbol)
-        Ownable(_owner) 
+    )
+        ERC20(name, symbol)
+        Ownable(_owner)
         Secured(_antiBot)
-        Shallowed(_antiWhale) {
-            if(_initialSupply <= 0) revert InvalidInitialSupply();
-            if(_taxFee > 20) revert InvalidTaxFee();
+        Shallowed(_antiWhale)
+    {
+        if (_initialSupply <= 0) revert InvalidInitialSupply();
+        if (_taxFee > 20) revert InvalidTaxFee();
 
-            initialSupply = _initialSupply * DECIMALS;
-            taxFee = _taxFee;
-            taxAddress = _taxAddress;
-            noTaxable[_owner] = true;
-            noTaxable[address(0)] = true;
-            if(_isAirdrop) isAirdrop = true;
-            _mint(_owner, initialSupply);
-            
+        initialSupply = _initialSupply * DECIMALS;
+        taxFee = _taxFee;
+        taxAddress = _taxAddress;
+        noTaxable[_owner] = true;
+        noTaxable[address(0)] = true;
+        if (_isAirdrop) isAirdrop = true;
+        _mint(_owner, initialSupply);
     }
     /// Exclude the address from the tax
     /// @param _address the target address
@@ -97,7 +103,10 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
     /// BLacklist the address
     /// @param _address the target address
     /// @param _blackList is in the black list
-    function setBlackList(address _address, bool _blackList) external onlyOwner {
+    function setBlackList(
+        address _address,
+        bool _blackList
+    ) external onlyOwner {
         blackList[_address] = _blackList;
     }
     /// Address to receive the tax
@@ -116,17 +125,24 @@ contract ERC20Template is ERC20, ERC20Burnable, Pausable, Ownable, Secured, Shal
         address sender,
         address recipient,
         uint256 amount
-    ) internal virtual override whenNotPaused noBots(sender) noWhales(recipient, amount) {
+    )
+        internal
+        virtual
+        override
+        whenNotPaused
+        noBots(sender)
+        noWhales(recipient, amount)
+    {
         registerBlock(recipient);
         registerBlockTimeStamp(sender);
-        if(isAirdrop) {
-            if(!noTaxable[sender]) revert("Airdrop mode is enabled");
+        if (isAirdrop) {
+            if (!noTaxable[sender]) revert("Airdrop mode is enabled");
         }
-        /// @dev the tx is charged based on the sender  
-        if(blackList[sender]) revert BlacklistedAddress(sender);
-        if(blackList[recipient]) revert BlacklistedAddress(recipient);
+        /// @dev the tx is charged based on the sender
+        if (blackList[sender]) revert BlacklistedAddress(sender);
+        if (blackList[recipient]) revert BlacklistedAddress(recipient);
         uint tax = 0;
-        if(!noTaxable[sender]) {
+        if (!noTaxable[sender]) {
             tax = (amount / 100) * taxFee; // % tax
             super._update(sender, taxAddress, tax);
         }

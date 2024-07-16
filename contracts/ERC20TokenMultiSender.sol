@@ -34,18 +34,19 @@ pragma solidity ^0.8.24;
 /**
  * Token Multi Sender contract
  * This contract is used to send multiple tokens ERC20 to multiple addresses
- * 
+ *
  */
 /// @title TokenMultiSender
 /// @author Smithii
 /// @notice This contract is used to send multiple tokens ERC20 to multiple addresses
 
-import { Payable } from "./utils/Payable.sol";
+import {Payable} from "./utils/Payable.sol";
 
 contract ERC20TokenMultiSender is Payable {
-
-    constructor(address _payments, string memory _serviceId) 
-    Payable(_payments, _serviceId) {}
+    constructor(
+        address _payments,
+        string memory _serviceId
+    ) Payable(_payments, _serviceId) {}
 
     /// AirDrop tokens and pay the service fee
     /// @param _projectId the project id
@@ -62,7 +63,7 @@ contract ERC20TokenMultiSender is Payable {
     ) external payable {
         /// @notice pay the service fee
         payService(_projectId, _token, _addresses.length);
-        /// @notice airdrop the tokens 
+        /// @notice airdrop the tokens
         _airdropTokens(_token, _addresses, _amounts, _totalAmount);
     }
 
@@ -98,7 +99,7 @@ contract ERC20TokenMultiSender is Payable {
             mstore(0x44, _totalAmount)
 
             // transfer total amount to this contract
-            if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)){
+            if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)) {
                 revert(0, 0)
             }
 
@@ -111,19 +112,25 @@ contract ERC20TokenMultiSender is Payable {
             let diff := sub(_addresses.offset, _amounts.offset)
 
             // Loop through the addresses
-            for { let addressOffset := _addresses.offset } 1 {} {
+            for {
+                let addressOffset := _addresses.offset
+            } 1 {
+
+            } {
                 // to address
                 mstore(0x04, calldataload(addressOffset))
                 // amount
                 mstore(0x24, calldataload(sub(addressOffset, diff)))
                 // transfer the tokens
-                if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)){
+                if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)) {
                     revert(0, 0)
                 }
                 // increment the address offset
                 addressOffset := add(addressOffset, 0x20)
                 // if addressOffset >= end, break
-                if iszero(lt(addressOffset, end)) { break }
+                if iszero(lt(addressOffset, end)) {
+                    break
+                }
             }
         }
     }

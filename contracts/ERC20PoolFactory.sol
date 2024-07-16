@@ -33,17 +33,16 @@ pragma abicoder v2;
 
 */
 /*
-* Pool Factory contract 
-* This contract is used to create a liquidity pool on Uniswap V3
-*/
+ * Pool Factory contract
+ * This contract is used to create a liquidity pool on Uniswap V3
+ */
 /// @title PoolFactory
 /// @author Smithii
 
-import { IERC721Receiver } from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
-import { TransferHelper } from "@uniswap/v3-periphery/contracts/libraries/TransferHelper.sol";
-import { INonfungiblePositionManager } from "./interfaces/INonfungiblePositionManager.sol";
-import { Payable } from "./utils/Payable.sol";
-
+import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
+import {TransferHelper} from "@uniswap/v3-periphery/contracts/libraries/TransferHelper.sol";
+import {INonfungiblePositionManager} from "./interfaces/INonfungiblePositionManager.sol";
+import {Payable} from "./utils/Payable.sol";
 
 contract ERC20PoolFactory is IERC721Receiver, Payable {
     /// @dev The minimum tick that may be passed to #getSqrtRatioAtTick computed from log base 1.0001 of 2**-128
@@ -71,7 +70,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         uint256 amount1
     );
     event LiquidityDecreased(uint256 amount0, uint256 amount1);
-    
+
     /// mappings
     mapping(uint256 => Deposit) public deposits;
 
@@ -79,8 +78,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         address _nonfungiblePositionManager,
         address _payments,
         string memory _serviceId
-    ) Payable(_payments, _serviceId){
-        nonfungiblePositionManager = INonfungiblePositionManager(_nonfungiblePositionManager);
+    ) Payable(_payments, _serviceId) {
+        nonfungiblePositionManager = INonfungiblePositionManager(
+            _nonfungiblePositionManager
+        );
     }
     /// @inheritdoc IERC721Receiver
     function onERC721Received(
@@ -135,10 +136,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
     /// @return amount0 the amount of token0
     /// @return amount1 the amount of token1
     function mintNewPosition(
-        address _token0, 
-        address _token1, 
-        uint256 _amount0ToMint, 
-        uint256 _amount1ToMint, 
+        address _token0,
+        address _token1,
+        uint256 _amount0ToMint,
+        uint256 _amount1ToMint,
         uint24 poolFee,
         bytes32 _projectId
     )
@@ -151,7 +152,6 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             uint256 amount1
         )
     {
-
         // Approve the position manager
         TransferHelper.safeApprove(
             _token0,
@@ -179,7 +179,8 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
                 deadline: block.timestamp
             });
 
-        // Note that the pool defined by DAI/USDC and fee tier 0.01% must already be created and initialized in order to mint
+        ///@dev Note that the pool defined by DAI/USDC and fee tier 0.01% 
+        ///@dev must already be created and initialized in order to mint
         (tokenId, liquidity, amount0, amount1) = nonfungiblePositionManager
             .mint(params);
 
@@ -261,7 +262,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         TransferHelper.safeTransfer(token0, owner, amount0);
         TransferHelper.safeTransfer(token1, owner, amount1);
     }
-    /// 
+    ///
     /// @param tokenId The id of the erc721
     /// @param amountAdd0 the amount to add of token0
     /// @param amountAdd1 the amount to add of token1
@@ -313,7 +314,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
 
         emit LiquidityIncreased(liquidity, amount0, amount1);
     }
-    /// 
+    ///
     /// @param tokenId The id of the erc721
     /// @param newLiquidity the new liquidity
     /// @return amount0 the amount of token0
@@ -327,7 +328,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         // get liquidity data for tokenId
         uint128 liquidity = deposits[tokenId].liquidity;
         //uint128 halfLiquidity = liquidity / 2;
-        require(newLiquidity < liquidity, "New liquidity must be lesser than current liquidity");
+        require(
+            newLiquidity < liquidity,
+            "New liquidity must be lesser than current liquidity"
+        );
 
         // amount0Min and amount1Min are price slippage checks
         // if the amount received after burning is not greater than these minimums, transaction will fail
@@ -351,4 +355,3 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         return (amount0, amount1);
     }
 }
-
