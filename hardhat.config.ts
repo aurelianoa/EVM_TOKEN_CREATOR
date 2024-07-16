@@ -1,6 +1,7 @@
 import * as dotenv from "dotenv";
 import { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox";
+import "@nomiclabs/hardhat-solhint";
 
 dotenv.config();
 
@@ -29,14 +30,20 @@ const config: HardhatUserConfig = {
   },
   networks: {
     hardhat: {
-      gas: "auto"
+      gas: "auto",
+      forking: {
+        url: "https://mainnet.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
+        blockNumber: 6298465
+      }
     },
     sepolia: {
+      chainId: 11155111,
       url: process.env.SEPOLIA_URL || "",
       accounts:
         process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
     },
     mainnet: {
+      chainId: 1,
       url: process.env.MAINNET_URL || "", // Infura url with projectId
       accounts:
         process.env.PRIVATE_KEY_MAINNET !== undefined

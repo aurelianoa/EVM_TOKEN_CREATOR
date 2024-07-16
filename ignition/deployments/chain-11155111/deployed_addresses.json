@@ -1,0 +1,9 @@
+{
+  "IndexerLauncher#Indexer": "0x998c420aFdC1F6C6191ec9fB79dcA4dAb06b8CeD",
+  "PaymentsLauncher#Payments": "0x53Ad116ac5353F1721F867B4e72e7D4f91b37567",
+  "ERC20AntiBotLauncher#ERC20AntiBot": "0x87C9b9d9D8d7433e3462dC71be768c10Fc5F36f7",
+  "ERC20AntiWhaleLauncher#ERC20AntiWhale": "0x1280f260eAd65FEb43Aa36ce77C6cc7C4abd2052",
+  "ERC20PoolFactoryLauncher#ERC20PoolFactory": "0x2ffF38D90c7c63588aABa675668783E4877892e5",
+  "ERC20TokenFactoryLauncher#ERC20TokenFactory": "0x858d78466982292BeBBF976482F7131Cd7EED359",
+  "ERC20TokenMultiSenderLauncher#ERC20TokenMultiSender": "0xF5ed26F663d00911C855D1E4d3cDf522c5dCA55a"
+}

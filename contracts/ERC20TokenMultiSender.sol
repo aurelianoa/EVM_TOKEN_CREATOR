@@ -1,42 +1,60 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
+
+/*
+
+                                                                                                    
+                    &&&&&& &&&&&                                        &%                          
+                     &&&&&&&&&&&&&&&                               && &&&&&&&&&&%                   
+                     &&&&&&&      &&&&&                          #&&&&&&&&&&&&&                     
+                     &&&&&  &&&&&&&   &&                      &&&&    &%  &&&&&&&                   
+                        &&. &&&&&&&&&&                        &  %&&&&&&&  &&&&                     
+                        &&&&  *&&&&&&&&&                       &&&&&&&&&  &&&&                      
+                           .&&&   &&&&&&&&                   &&&&&&&&   &&&                         
+                                    .&&&&&&&               &&&&&&&   &&&%                           
+                                       &&&&&&             &&&&&&                                    
+                                         &&&&&          /&&&&.                                      
+                                           &&&&  %&&&  #&&&,                                        
+                                   &&&&(     &&&&&&&&&&&&&                                          
+                               &&&&&&&&&&&&&&&&&&&&&&&&&&&&   &&&&&&&&&&                            
+                             &&&%        &&&&&&&&&&&&&&&&&&&&&&&&&     &&&                          
+                            &&&    &&&*    &&&&&&&&&&&&&&&&&&&&&         &&*                        
+                           &&&   .&&&&&&   &&&&&&&&&&&&&&&&&&&&   &&&&&   &&                        
+                           &&&   #&&&&&&   &&&&&&&&&&&&&&&&&&&&&  &&&&&   &&                        
+                            &&&    &&&&    &&&&&&&&&&&&&&&&&&&&&&  #&&   &&&                        
+                             &&&         &&&&&&&&&&&&&&&&&&&&&&&&,     *&&&                         
+                              (&&&&&&&&&&&&&&&&&&&&          &&&&&&&&&&&%                           
+                                  &&&&&&&&&&&&&&&&&          &&&&&                                  
+                                    &&&&&&&&&&&&&&&&&&    %&&&&&&&                                  
+                                    &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&#                                 
+                                      &&&&&&&&&&&&&&&&&&&&&&&&&&&&                                  
+                                           &&&&&&&&&&&&&&&&&&&&                                     
+
+*/
 /**
  * Token Multi Sender contract
  * This contract is used to send multiple tokens ERC20 to multiple addresses
- * 
+ *
  */
 /// @title TokenMultiSender
 /// @author Smithii
 /// @notice This contract is used to send multiple tokens ERC20 to multiple addresses
 
-import { Authorized } from "@privylabs/authorized/contracts/Authorized.sol";
-import { Payable } from "./utils/Payable.sol";
+import {Payable} from "./utils/Payable.sol";
 
-contract ERC20TokenMultiSender is Authorized, Payable {
+contract ERC20TokenMultiSender is Payable {
+    constructor(
+        address _payments,
+        string memory _serviceId
+    ) Payable(_payments, _serviceId) {}
 
-    constructor(address _payments, string memory _serviceId) 
-    Payable(_payments, _serviceId) {}
-
-    /// AirDrop tokens
-    /// @param _token the token address
-    /// @param _addresses the addresses to send the tokens
-    /// @param _amounts the amounts to send to each address
-    /// @param _totalAmount the total amount to send
-    function airdropTokens(
-        address _token,
-        address[] calldata _addresses,
-        uint256[] calldata _amounts,
-        uint256 _totalAmount
-    ) external payable onlyAuthorizedOperator {
-        _airdropTokens(_token, _addresses, _amounts, _totalAmount);
-    }
     /// AirDrop tokens and pay the service fee
     /// @param _projectId the project id
     /// @param _token the token address
     /// @param _addresses the addresses to send the tokens
     /// @param _amounts the amounts to send to each address
     /// @param _totalAmount the total amount to send
-    function airdropTokensAndPay(
+    function airdropTokens(
         bytes32 _projectId,
         address _token,
         address[] calldata _addresses,
@@ -45,7 +63,7 @@ contract ERC20TokenMultiSender is Authorized, Payable {
     ) external payable {
         /// @notice pay the service fee
         payService(_projectId, _token, _addresses.length);
-        /// @notice airdrop the tokens 
+        /// @notice airdrop the tokens
         _airdropTokens(_token, _addresses, _amounts, _totalAmount);
     }
 
@@ -81,7 +99,7 @@ contract ERC20TokenMultiSender is Authorized, Payable {
             mstore(0x44, _totalAmount)
 
             // transfer total amount to this contract
-            if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)){
+            if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)) {
                 revert(0, 0)
             }
 
@@ -94,19 +112,25 @@ contract ERC20TokenMultiSender is Authorized, Payable {
             let diff := sub(_addresses.offset, _amounts.offset)
 
             // Loop through the addresses
-            for { let addressOffset := _addresses.offset } 1 {} {
+            for {
+                let addressOffset := _addresses.offset
+            } 1 {
+
+            } {
                 // to address
                 mstore(0x04, calldataload(addressOffset))
                 // amount
                 mstore(0x24, calldataload(sub(addressOffset, diff)))
                 // transfer the tokens
-                if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)){
+                if iszero(call(gas(), _token, 0, 0x00, 0x64, 0, 0)) {
                     revert(0, 0)
                 }
                 // increment the address offset
                 addressOffset := add(addressOffset, 0x20)
                 // if addressOffset >= end, break
-                if iszero(lt(addressOffset, end)) { break }
+                if iszero(lt(addressOffset, end)) {
+                    break
+                }
             }
         }
     }

@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /// @title Secured
 /// @author Smithii
 
-import { IERC20AntiBot } from "../interfaces/services/IERC20AntiBot.sol";
+import {IERC20AntiBot} from "../interfaces/services/IERC20AntiBot.sol";
 
 /// errors
 error BotDetected();
@@ -15,8 +15,7 @@ abstract contract Secured {
         antiBot = _antiBot;
     }
     modifier noBots(address _from) {
-        if(IERC20AntiBot(antiBot).isBotDetected(_from)) 
-            revert BotDetected();
+        if (IERC20AntiBot(antiBot).isBotDetected(_from)) revert BotDetected();
         _;
     }
     /// Registers the block number of the receiver
