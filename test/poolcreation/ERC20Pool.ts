@@ -67,7 +67,7 @@ describe("Pool", function () {
                 ["string", "string", "address"],
                 ["MyToken", "MTK", tokenCreatorAddress]
             ).slice(2);
-        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", "MyToken", "MKT", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const poolCreatorFactory = await ethers.getContractFactory("ERC20PoolFactory");
         poolFactory = await poolCreatorFactory.deploy(nonfungiblePositionManager, paymentsAddress, poolServiceName);

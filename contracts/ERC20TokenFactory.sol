@@ -56,16 +56,18 @@ contract ERC20TokenFactory is Payable, Indexable {
     function deployContract(
         bytes32 _projectId,
         bytes calldata _byteCode,
-        string memory _type
+        string memory _type,
+        string memory _name,
+        string memory _symbol
     ) external payable {
         address resultedAddress = Create2.computeAddress(
             _projectId,
             keccak256(_byteCode)
         );
-        registerProject(_projectId, msg.sender, resultedAddress, _type);
+        registerProject(_projectId, msg.sender, resultedAddress, _type, _name, _symbol);
         address _contract = Create2.deploy(0, _projectId, _byteCode);
         require(_contract == resultedAddress, "Contract address mismatch");
-        // Pay the total of 1 token creation fee
+        /// @notice Pay the total of 1 token creation fee
         payService(_projectId, _contract, 1);
     }
 }

@@ -28,13 +28,17 @@ abstract contract Indexable {
         bytes32 _projectId,
         address _owner,
         address _contract,
-        string memory _contractType
+        string memory _contractType,
+        string memory _name,
+        string memory _symbol
     ) public {
         IIndexer(indexer).registerProject(
             _projectId,
             _owner,
             _contract,
-            _contractType
+            _contractType,
+            _name,
+            _symbol
         );
     }
     ///
