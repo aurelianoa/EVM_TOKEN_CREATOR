@@ -74,7 +74,7 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
         if (!services[_serviceId].active) revert ServiceNotActive(_serviceId);
         uint256 total = services[_serviceId].pricePerItem * _qty;
         if (msg.value != total) revert InvalidTotalAmount();
-        
+
         Invoice memory invoice = Invoice(
             msg.sender,
             services[_serviceId],

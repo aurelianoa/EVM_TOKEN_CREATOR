@@ -74,17 +74,22 @@ interface IERC20AntiWhale {
         address _traderAddress,
         bool _exempt
     ) external;
-    /// helper function to check if the trader is exempt
+    /// Helper function to check if the trader is exempt
     /// @param _tokenAddress the token address
     /// @param _traderAddress the trader address
     function isExempt(
         address _tokenAddress,
         address _traderAddress
     ) external returns (bool);
-    ///
+    /// Set the active status of the token address
     /// @param _tokenAddress the token address
     function isActive(address _tokenAddress) external returns (bool);
     /// Get if the token address can use the AntiWhale
     /// @param _tokenAddress the address to check
     function canUse(address _tokenAddress) external returns (bool);
+    /// Get the options of the token address
+    /// @param _tokenAddress the address to check
+    function getOptions(
+        address _tokenAddress
+    ) external returns (Options memory);
 }

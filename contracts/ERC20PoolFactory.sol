@@ -179,7 +179,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
                 deadline: block.timestamp
             });
 
-        ///@dev Note that the pool defined by DAI/USDC and fee tier 0.01% 
+        ///@dev Note that the pool defined by DAI/USDC and fee tier 0.01%
         ///@dev must already be created and initialized in order to mint
         (tokenId, liquidity, amount0, amount1) = nonfungiblePositionManager
             .mint(params);
