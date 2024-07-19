@@ -9,7 +9,7 @@ export const ERC20AntiWhaleLauncher = buildModule("ERC20AntiWhaleLauncher", (m) 
 
     const { indexer } = m.useModule(IndexerLauncher);
     const { payments } = m.useModule(PaymentsLauncher);
-    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.01")]);
+    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.005")]);
     m.call(payments, "setService", [serviceNameId, true]);
     const ERC20AntiWhale = m.contract("ERC20AntiWhale", [indexer, payments, serviceName]);
     

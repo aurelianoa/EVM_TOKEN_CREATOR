@@ -8,7 +8,7 @@ export const ERC20PoolFactoryLauncher = buildModule("ERC20PoolFactoryLauncher", 
     const serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
 
     const { payments } = m.useModule(PaymentsLauncher);
-    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.01")]);
+    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.001")]);
     m.call(payments, "setService", [serviceNameId, true]);
     const ERC20PoolFactory = m.contract("ERC20PoolFactory", [nonfungiblePositionManager, payments, serviceName]);
     
