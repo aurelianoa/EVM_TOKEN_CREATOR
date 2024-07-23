@@ -113,7 +113,7 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
     }
 
     /// @inheritdoc IPayments
-    function withdrawAll(address payable _to) public onlyOwner {
+    function withdrawAll(address payable _to) public onlyAuthorizedAdmin {
         _to.transfer(address(this).balance);
     }
 }
