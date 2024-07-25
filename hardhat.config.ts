@@ -52,6 +52,20 @@ const config: HardhatUserConfig = {
           ? [process.env.PRIVATE_KEY_MAINNET]
           : [], // add the account that will deploy the contract (private key)
     },
+    base: {
+      chainId: 8453,
+      url: process.env.BASE_URL || "", // Infura url with projectId
+      accounts:
+        process.env.PRIVATE_KEY_MAINNET !== undefined
+          ? [process.env.PRIVATE_KEY_MAINNET]
+          : [], // add the account that will deploy the contract (private key)
+    },
+    base_sepolia: {
+      chainId: 84532,
+      url: process.env.BASE_SEPOLIA_URL || "",
+      accounts:
+        process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
+    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS !== undefined,
