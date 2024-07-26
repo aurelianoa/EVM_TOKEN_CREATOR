@@ -29,7 +29,6 @@ const config: HardhatUserConfig = {
     ]
   },
   networks: {
-    
     hardhat: {
       gas: "auto",
       forking: {
@@ -37,7 +36,6 @@ const config: HardhatUserConfig = {
         blockNumber: 6298465
       }
     },
-    
     sepolia: {
       chainId: 11155111,
       url: process.env.SEPOLIA_URL || "",
