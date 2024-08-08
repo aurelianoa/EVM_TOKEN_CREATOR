@@ -33,7 +33,7 @@ const config: HardhatUserConfig = {
       gas: "auto",
       forking: {
         url: "https://mainnet.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 6298465
+        blockNumber: 20485960 
       }
     },
     sepolia: {
