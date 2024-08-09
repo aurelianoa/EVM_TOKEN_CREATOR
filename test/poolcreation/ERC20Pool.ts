@@ -3,7 +3,6 @@ import { expect } from "chai";
 import { ethers } from "hardhat";
 import { Signer } from "ethers";
 
-
 import {
     ERC20TokenFactory,
     Indexer,
@@ -13,9 +12,8 @@ import {
     ERC20PoolFactory,
     USDT
 } from "../../typechain-types";
- 
- dotenv.config();
-describe("Pool", function () {
+dotenv.config();
+describe.only("Pool", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;
@@ -33,8 +31,8 @@ describe("Pool", function () {
     let USDT: USDT;
     let USDTAddress: string;
     
-    const nonfungiblePositionManager =  process.env.NONFUNGIBLEPOSITION_MANAGER_CONTRACT || "";
-    const v3Factory = process.env.V3_FACTORY_CONTRACT_ADDRESS_MAINNET || "";
+    const nonfungiblePositionManager =  process.env.NONFUNGIBLEPOSITION_MANAGER_CONTRACT_SEPOLIA ?? "";
+    const v3Factory = process.env.V3_FACTORY_CONTRACT_ADDRESS_SEPOLIA ?? "";
     /// 10 addresses
 
     const serviceName = "ERC20CreationFee";

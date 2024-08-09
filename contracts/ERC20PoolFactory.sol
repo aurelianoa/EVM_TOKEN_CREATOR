@@ -157,8 +157,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         address pool = getPoolAddress(_token0, _token1, _fee);
         ///@notice do not create a pool if already exists
         if(pool == address(0)) {
-            IUniswapV3Pool _pool = IUniswapV3Pool(v3Factory.createPool(_token0, _token1, _fee));
-            uint160 sqrtPriceX96 = encodePriceSqrt(_amount0ToMint, _amount1ToMint);
+            IUniswapV3Pool _pool = 
+                IUniswapV3Pool(v3Factory.createPool(_token0, _token1, _fee));
+            uint160 sqrtPriceX96 = 
+                encodePriceSqrt(_amount0ToMint, _amount1ToMint);
             _pool.initialize(sqrtPriceX96);
         }
     }
@@ -222,7 +224,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             amount1ToMint,
             _fee
         );
-
+        
         (
             tokenId,
             liquidity,
@@ -256,7 +258,8 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         uint24 _fee,
         bytes32 _projectId
     )
-        internal
+        external
+        payable
         returns (
             uint256 tokenId,
             uint128 liquidity,
