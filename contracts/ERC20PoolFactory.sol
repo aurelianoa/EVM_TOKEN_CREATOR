@@ -44,11 +44,12 @@ import {TransferHelper} from "@uniswap/v3-periphery/contracts/libraries/Transfer
 import {IUniswapV3Factory} from '@uniswap/v3-core/contracts/interfaces/IUniswapV3Factory.sol';
 import {IUniswapV3Pool} from '@uniswap/v3-core/contracts/interfaces/IUniswapV3Pool.sol';
 import { Math } from "@openzeppelin/contracts/utils/math/Math.sol";
+import {ArrayManager} from "./helpers/ArrayManager.sol";
 import {
     INonfungiblePositionManager
 } from './interfaces/INonfungiblePositionManager.sol';
 
-contract ERC20PoolFactory is IERC721Receiver, Payable {
+contract ERC20PoolFactory is IERC721Receiver, ArrayManager, Payable {
     /// @dev The minimum tick that may be passed to #getSqrtRatioAtTick computed from log base 1.0001 of 2**-128
     int24 internal constant MIN_TICK = -887272;
     /// @dev The maximum tick that may be passed to #getSqrtRatioAtTick computed from log base 1.0001 of 2**128
@@ -81,6 +82,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
 
     /// mappings
     mapping(uint256 => Deposit) public deposits;
+    mapping(address => uint256[]) public depositTokens;
 
     constructor(
         address _nonfungiblePositionManager,
@@ -107,7 +109,6 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         bytes calldata
     ) external override returns (bytes4) {
         // get position information
-        //console.log('received a token', tokenId);
         _createDeposit(operator, tokenId);
 
         return this.onERC721Received.selector;
@@ -140,6 +141,10 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             token0: token0,
             token1: token1
         });
+        uint256[] memory tokenIds = depositTokens[owner];
+        if(!isInArray(tokenIds, tokenId)) {
+            depositTokens[owner].push(tokenId);
+        }
     }
     /// Creates a pool
     /// @param _token0 the address of the token0
@@ -207,7 +212,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             uint256 amount1
         )
     {
-        //guarantee always the same pool
+        ///@notice guarantee always the same pool
         (
             address token0,
             address token1,
@@ -267,7 +272,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             uint256 amount1
         )
     {
-        //guarantee always the same pool
+        ///@notice guarantee always the same pool
         (
             address token0,
             address token1,
@@ -318,7 +323,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         )
     {   
         
-        // transfer tokens to contract
+        ///@notice transfer tokens to contract
         TransferHelper.safeTransferFrom(
             _token0,
             msg.sender,
@@ -333,7 +338,7 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
             _amount1ToMint
         );
             
-        // Approve the position manager
+        ///@notice Approve the position manager
         
         TransferHelper.safeApprove(
             _token0,
@@ -364,10 +369,11 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         ///@dev must already be created and initialized in order to mint        
         (tokenId, liquidity, amount0, amount1) = nonfungiblePositionManager
             .mint(params);
-        
+
+        ///@notice Create a deposit
         _createDeposit(msg.sender, tokenId);
     
-        // Remove allowance and refund in both assets.
+        ///@notice Remove allowance and refund in both assets.
         if (amount0 < _amount0ToMint) {
             TransferHelper.safeApprove(
                 _token0,
@@ -543,5 +549,12 @@ contract ERC20PoolFactory is IERC721Receiver, Payable {
         nonfungiblePositionManager.safeTransferFrom(address(this), msg.sender, tokenId);
         //remove information related to tokenId
         delete deposits[tokenId];
+        // removwe it from the array
+        removeFromArray(depositTokens[msg.sender], findInArray(depositTokens[msg.sender], tokenId));
+    }
+    /// gets the deposit tokens of the user.
+    /// @param user the address of the user
+    function getUserDeposits(address user) external view returns (uint256[] memory) {
+        return depositTokens[user];
     }
 }
