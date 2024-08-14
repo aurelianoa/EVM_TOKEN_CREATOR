@@ -94,9 +94,6 @@ contract ERC20Template is
         noTaxable[address(0)] = true;
         if (_isAirdrop) isAirdrop = true;
         ///@dev contracts from smithii that need to be removed from the tax,Antibot and Antiwhale
-        ///PoolFacotry
-        ///NonfungiblePositionManager
-        ///TokenMultisender
         for(uint i = 0; i < globalExemptions.length; i++) {
             noTaxable[globalExemptions[i]] = true;
         }
