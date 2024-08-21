@@ -12,5 +12,5 @@ export default buildModule("Gamba", (m) => {
     const { ERC20TokenMultiSender } = m.useModule(ERC20TokenMultiSenderLauncher);
     const { ERC20PoolFactory } = m.useModule(ERC20PoolFactoryLauncher);
 
-    return { ERC20TokenFactory, ERC20AntiBot, ERC20AntiWhale, ERC20TokenMultiSender, ERC20PoolFactory }
+    return { ERC20TokenFactory, ERC20AntiBot, ERC20AntiWhale, ERC20TokenMultiSender, ERC20PoolFactory };
 })
