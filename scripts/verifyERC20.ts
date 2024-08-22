@@ -65,8 +65,6 @@ async function main() {
             nonFungiblePositionManagerAddressString
         ]
     ]).slice(2);
-    //console.log('encocedParams', encocedParams);
-    //console.log('sourceCode', sourceCode.input);
     console.log('sourceCode.solcLongVersion', contractInfo.solcLongVersion);
     
     const verified = await instance.isVerified(token.address);
