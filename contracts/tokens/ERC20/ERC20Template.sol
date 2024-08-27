@@ -76,7 +76,8 @@ contract ERC20Template is
         address _antiWhale,
         uint256 _initialSupply,
         uint256 _taxFee,
-        bool _isAirdrop
+        bool _isAirdrop,
+        address[] memory globalExemptions 
     )
         ERC20(name, symbol)
         Ownable(_owner)
@@ -92,6 +93,12 @@ contract ERC20Template is
         noTaxable[_owner] = true;
         noTaxable[address(0)] = true;
         if (_isAirdrop) isAirdrop = true;
+        ///@dev contracts from smithii that need to be removed from the tax,Antibot and Antiwhale
+        for(uint i = 0; i < globalExemptions.length; i++) {
+            noTaxable[globalExemptions[i]] = true;
+        }
+        _setAntiBotExemptions(globalExemptions);
+        _setAntiWhaleExemptions(globalExemptions);
         _mint(_owner, initialSupply);
     }
     /// Exclude the address from the tax
@@ -119,6 +126,26 @@ contract ERC20Template is
     /// @dev set the airdrop mode to false only once
     function releaseAirdropMode() external onlyOwner {
         isAirdrop = false;
+    }
+    /// release the global exemption
+    /// @param _address the address to set as global exemption
+    function releaseAntibotGlobalExemption(address _address) external onlyOwner {
+        antiBotExemptions[_address] = false;
+    }
+    /// release the global exemption
+    /// @param _address the address to set as global exemption
+    function releaseAntiwhaleGlobalExemption(address _address) external onlyOwner {
+        antiWhaleExemptions[_address] = false;
+    }
+    /// get the global exemption status
+    /// @param _address the address to check
+    function isAntibotGlobalExemption(address _address) external view returns(bool) {
+        return antiBotExemptions[_address];
+    }
+    /// get the global exemption status
+    /// @param _address the address to check
+    function isAntiwhaleGlobalExemption(address _address) external view returns(bool) {
+        return antiWhaleExemptions[_address];
     }
     /// @inheritdoc ERC20
     function _update(

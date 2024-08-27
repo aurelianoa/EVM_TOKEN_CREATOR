@@ -53,7 +53,9 @@ contract Indexer is IIndexer, Authorized {
         bytes32 _projectId,
         address _owner,
         address _contract,
-        string memory _contractType
+        string memory _contractType,
+        string memory _name,
+        string memory _symbol
     ) public onlyAuthorizedOperator {
         if (isContractRegistered(_contract))
             revert ProjectContractAlreadyRegistered();
@@ -61,7 +63,7 @@ contract Indexer is IIndexer, Authorized {
             isProjectIndexRegistered(_projectId) &&
             projects[_projectId].owner != _owner
         ) revert ProjectIndexAlreadyRegistered();
-        Contract memory _contractInfo = Contract(_contract, _contractType);
+        Contract memory _contractInfo = Contract(_contract, _contractType, _name, _symbol);
         projects[_projectId].contracts.push(_contractInfo);
         projects[_projectId].owner = _owner;
 

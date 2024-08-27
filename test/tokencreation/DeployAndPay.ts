@@ -19,6 +19,9 @@ describe("ERC20 Token deploy and pay", function () {
     let payments: Payments;
     let receiver: Signer;
     let receiver2: Signer;
+    let tokenMultisender: Signer;
+    let poolFactory: Signer;
+    let nonfungiblePositionManager: Signer;
     let taxReceiver: Signer;
     let factory: ERC20TokenFactory;
     let indexer: Indexer;
@@ -36,6 +39,9 @@ describe("ERC20 Token deploy and pay", function () {
     let tokenAddress: string;
     let factoryAddress: string;
     let paymentsAdress: string;
+    let tokenMultisenderAddress: string;
+    let poolFactoryAddress: string;
+    let nonfungiblePositionManagerAddress: string;
     const random = "MyProject2024!"
     const projectId =  ethers.solidityPackedKeccak256(['string'], [random]);
     const tokenName = "MyToken";
@@ -48,12 +54,24 @@ describe("ERC20 Token deploy and pay", function () {
     let serviceNameId: string;
 
     beforeEach(async function () {
-        [owner, tokenCreator, taxReceiver, receiver, receiver2] = await ethers.getSigners();
+        [
+            owner,
+            tokenCreator,
+            taxReceiver,
+            receiver,
+            receiver2,
+            tokenMultisender,
+            poolFactory,
+            nonfungiblePositionManager
+        ] = await ethers.getSigners();
         ownerAddress = await owner.getAddress();
         tokenCreatorAddress = await tokenCreator.getAddress();
         taxReceiverAddress = await taxReceiver.getAddress();
         receiverAddress = await receiver.getAddress();
         receiver2Address = await receiver2.getAddress();
+        tokenMultisenderAddress = await tokenMultisender.getAddress();
+        poolFactoryAddress = await poolFactory.getAddress();
+        nonfungiblePositionManagerAddress = await nonfungiblePositionManager.getAddress();
 
         const Indexer = await ethers.getContractFactory("Indexer");
         indexer = await Indexer.deploy();
@@ -74,6 +92,7 @@ describe("ERC20 Token deploy and pay", function () {
         serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
         await payments.addService(serviceNameId, ethers.parseEther("0.1"));
         await payments.setService(serviceNameId, true);
+
     });
     it("should deploy and pay for the service", async function () {
         // Deploy ERC20 Template
@@ -90,7 +109,8 @@ describe("ERC20 Token deploy and pay", function () {
                     "address",
                     "uint256",
                     "uint256",
-                    "bool"
+                    "bool",
+                    "address[]"
                 ], [
                     tokenName,
                     tokenSymbol, 
@@ -100,9 +120,10 @@ describe("ERC20 Token deploy and pay", function () {
                     antiWhaleAddress,
                     initialSupply,
                     tax,
-                    false
+                    false,
+                    [tokenMultisenderAddress, poolFactoryAddress, nonfungiblePositionManagerAddress]
                 ]).slice(2);
-        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", tokenName, tokenSymbol, {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;

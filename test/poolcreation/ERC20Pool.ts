@@ -1,7 +1,7 @@
+import * as dotenv from "dotenv";
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { Signer } from "ethers";
-
 
 import {
     ERC20TokenFactory,
@@ -12,9 +12,8 @@ import {
     ERC20PoolFactory,
     USDT
 } from "../../typechain-types";
-
-
-describe("Pool", function () {
+dotenv.config();
+describe.only("Pool", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;
@@ -31,7 +30,9 @@ describe("Pool", function () {
     let poolFactoryAddress: string;
     let USDT: USDT;
     let USDTAddress: string;
-    const nonfungiblePositionManager =  '0xC36442b4a4522E871399CD717aBDD847Ab11FE88';
+    
+    const nonfungiblePositionManager =  process.env.NONFUNGIBLEPOSITION_MANAGER_CONTRACT_SEPOLIA ?? "";
+    const v3Factory = process.env.V3_FACTORY_CONTRACT_ADDRESS_SEPOLIA ?? "";
     /// 10 addresses
 
     const serviceName = "ERC20CreationFee";
@@ -67,10 +68,10 @@ describe("Pool", function () {
                 ["string", "string", "address"],
                 ["MyToken", "MTK", tokenCreatorAddress]
             ).slice(2);
-        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", "MyToken", "MKT", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const poolCreatorFactory = await ethers.getContractFactory("ERC20PoolFactory");
-        poolFactory = await poolCreatorFactory.deploy(nonfungiblePositionManager, paymentsAddress, poolServiceName);
+        poolFactory = await poolCreatorFactory.deploy(nonfungiblePositionManager, v3Factory, paymentsAddress, poolServiceName);
         poolFactoryAddress = await poolFactory.getAddress();
         /// get the receivers addresses from the signers
         
@@ -79,6 +80,7 @@ describe("Pool", function () {
         await payments.setService(poolServiceNameId, true);
         const tokenContractFactory = await ethers.getContractFactory("ERC20Mock");
         tokenContract = tokenContractFactory.attach(tokenAddress) as ERC20Mock;
+        
 
         /// deploy USDT ERC20
         const USDTFactory = await ethers.getContractFactory("USDT");
@@ -91,21 +93,19 @@ describe("Pool", function () {
 
         const token0Amount = ethers.parseEther("1000");
         const token1Amount = ethers.parseEther("1000");
-        await tokenContract.connect(tokenCreator).approve(nonfungiblePositionManager, token0Amount);
-        await USDT.connect(tokenCreator).approve(nonfungiblePositionManager, token1Amount);
         await tokenContract.connect(tokenCreator).approve(poolFactoryAddress, token0Amount);
         await USDT.connect(tokenCreator).approve(poolFactoryAddress, token1Amount);
-
+        
         const poolOptions = {
             token0: tokenAddress,
             token1: USDTAddress,
             amount0: token0Amount,
             amount1: token1Amount,
-            fee: 3000,
+            fee: 100,
             projectId: projectId
         }
-        /*
-        await poolFactory.mintNewPosition(
+        
+        await poolFactory.connect(tokenCreator).createAndMintNewPosition(
             poolOptions.token0,
             poolOptions.token1,
             poolOptions.amount0,
@@ -114,34 +114,72 @@ describe("Pool", function () {
             poolOptions.projectId, 
             {value: ethers.parseEther("0.1")}
         );
-        */
-        /*
-        const amounts = [];
-        for(let i = 0; i < receivers.length; i++) {
-            amounts.push(ethers.parseEther("1"));
-        }        
-        const balance = await tokenContract.balanceOf(tokenCreatorAddress);
-        /// aprove the tokenMultiSender to spend the tokens
-        await tokenContract.connect(tokenCreator).approve(tokenMultiSenderAddress, ethers.parseEther("10"));
         
-        await tokenMultiSender.connect(tokenCreator).airdropTokens(
-            projectId,
-            tokenAddress,
-            receiversAddresses,
-            amounts,
-            ethers.parseEther("10"),
-            {value: ethers.parseEther("1")} /// pay for the service of 10 addresses for 0.1 each
+        const poolAddress = await poolFactory.getPoolAddress(
+            poolOptions.token0,
+            poolOptions.token1,
+            poolOptions.fee
         );
+        expect(poolAddress).not.to.be.undefined;
+        expect(poolAddress).not.to.be.empty;        
+    });
+    it("shoukd create a pool and get able to retrieve the deposits", async function () {
+        const token0Amount = ethers.parseEther("1000");
+        const token1Amount = ethers.parseEther("1000");
+        await tokenContract.connect(tokenCreator).approve(poolFactoryAddress, token0Amount);
+        await USDT.connect(tokenCreator).approve(poolFactoryAddress, token1Amount);
         
-        let totalAirdroped:bigint = 0n;
-        for(let i = 0; i < receivers.length; i++) {
-            const balance = await tokenContract.balanceOf(receiversAddresses[i]);
-            totalAirdroped += balance;
-            //console.log("Balance of:", receiversAddresses[i], balance);
+        const poolOptions = {
+            token0: tokenAddress,
+            token1: USDTAddress,
+            amount0: token0Amount,
+            amount1: token1Amount,
+            fee: 100,
+            projectId: projectId
         }
-        expect(totalAirdroped).to.equal(ethers.parseEther("10"));
-        */
         
+        await poolFactory.connect(tokenCreator).createAndMintNewPosition(
+            poolOptions.token0,
+            poolOptions.token1,
+            poolOptions.amount0,
+            poolOptions.amount1,
+            poolOptions.fee,
+            poolOptions.projectId, 
+            {value: ethers.parseEther("0.1")}
+        );
+        const depositTokens = await poolFactory.getUserDeposits(tokenCreatorAddress);
+        expect(depositTokens.length).not.equal(0);
+    });
+
+    it("shoukd create a pool and get able to receive the token", async function () {
+        const token0Amount = ethers.parseEther("1000");
+        const token1Amount = ethers.parseEther("1000");
+        await tokenContract.connect(tokenCreator).approve(poolFactoryAddress, token0Amount);
+        await USDT.connect(tokenCreator).approve(poolFactoryAddress, token1Amount);
+        
+        const poolOptions = {
+            token0: tokenAddress,
+            token1: USDTAddress,
+            amount0: token0Amount,
+            amount1: token1Amount,
+            fee: 100,
+            projectId: projectId
+        }
+        
+        await poolFactory.connect(tokenCreator).createAndMintNewPosition(
+            poolOptions.token0,
+            poolOptions.token1,
+            poolOptions.amount0,
+            poolOptions.amount1,
+            poolOptions.fee,
+            poolOptions.projectId, 
+            {value: ethers.parseEther("0.1")}
+        );
+        const depositTokens = await poolFactory.getUserDeposits(tokenCreatorAddress);
+        expect(depositTokens.length).not.equal(0);
+        const token = depositTokens[0];
+        const tx = poolFactory.connect(tokenCreator).retrieveNFT(token);
+        expect(await tx).to.not.reverted;
     });
     
 });

@@ -11,6 +11,8 @@ interface IIndexer {
     struct Contract {
         address contractAddress;
         string contracType;
+        string name;
+        string symbol;
     }
     struct Project {
         address owner;
@@ -37,7 +39,9 @@ interface IIndexer {
         bytes32 _projectId,
         address _owner,
         address _contract,
-        string memory _contractType
+        string memory _contractType,
+        string memory _name,
+        string memory _symbol
     ) external;
     /// Check if the ProjectIndex is registered
     /// @param _projectId bytes32 projectId

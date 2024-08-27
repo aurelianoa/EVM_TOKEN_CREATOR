@@ -32,9 +32,10 @@ const config: HardhatUserConfig = {
     hardhat: {
       gas: "auto",
       forking: {
-        url: "https://mainnet.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 6298465
-      }
+        url: "https://sepolia.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
+        blockNumber: 6462791,
+      },
+      allowUnlimitedContractSize: true,
     },
     sepolia: {
       chainId: 11155111,
@@ -50,14 +51,51 @@ const config: HardhatUserConfig = {
           ? [process.env.PRIVATE_KEY_MAINNET]
           : [], // add the account that will deploy the contract (private key)
     },
+    base: {
+      chainId: 8453,
+      url: process.env.BASE_URL || "", // Infura url with projectId
+      accounts:
+        process.env.PRIVATE_KEY_MAINNET !== undefined
+          ? [process.env.PRIVATE_KEY_MAINNET]
+          : [], // add the account that will deploy the contract (private key)
+    },
+    base_sepolia: {
+      chainId: 84532,
+      url: process.env.BASE_SEPOLIA_URL || "",
+      accounts:
+        process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
+    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS !== undefined,
     currency: "USD",
   },
   etherscan: {
-    apiKey: process.env.ETHERSCAN_API_KEY,
+    apiKey: {
+      mainnet: process.env.ETHERSCAN_API_KEY || "",
+      sepolia: process.env.ETHERSCAN_API_KEY || "",
+      base: process.env.BASESCAN_API_KEY || "",
+    },
+    customChains: [
+      {
+        network: "base",
+        chainId: 8453,
+        urls: {
+          apiURL: "https://api.basescan.org/api",
+          browserURL: "https://basescan.org/"
+        }
+      },
+      {
+        network: "base-sepolia",
+        chainId: 84532,
+        urls: {
+          apiURL: "https://api-sepolia.basescan.org/api",
+          browserURL: "https://sepolia.basescan.org/"
+        }
+      }
+    ]
   },
+  
 };
 
 export default config;

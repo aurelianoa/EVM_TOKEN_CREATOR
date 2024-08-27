@@ -9,7 +9,7 @@ export const ERC20AntiBotLauncher = buildModule("ERC20AntiBotLauncher", (m) => {
 
     const { indexer } = m.useModule(IndexerLauncher);
     const { payments } = m.useModule(PaymentsLauncher);
-    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.01")]);
+    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.005")]);
     m.call(payments, "setService", [serviceNameId, true]);
     const ERC20AntiBot = m.contract("ERC20AntiBot", [indexer, payments, serviceName]);
     

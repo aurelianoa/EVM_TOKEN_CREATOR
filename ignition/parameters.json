@@ -1,0 +1,16 @@
+{
+    "ERC20PoolFactoryLauncher": {
+        "mainnet_nonfungiblePositionManager": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "sepolia_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
+        "mainnet_v3Factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+        "sepolia_v3Factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
+
+        "base_nonfungiblePositionManager": "0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1",
+        "base_sepolia_nonfungiblePositionManager": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "base_v3Factory": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+        "base_sepolia_v3Factory": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+
+        "localhost_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
+        "localhost_v3Factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c"
+    }
+}

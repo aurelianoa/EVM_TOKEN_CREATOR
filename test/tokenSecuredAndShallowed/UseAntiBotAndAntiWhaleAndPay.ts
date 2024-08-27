@@ -100,7 +100,8 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                     "address",
                     "uint256",
                     "uint256",
-                    "bool"
+                    "bool",
+                    "address[]"
                 ], [
                     tokenName,
                     tokenSymbol, 
@@ -110,9 +111,10 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                     antiWhaleAddress,
                     initialSupply,
                     tax,
-                    false
+                    false,
+                    []
                 ]).slice(2);
-        await factory.connect(tokenCreator).deployContract(salt, ERC20ByteCodeWithArgs, "ERC20", {value: ethers.parseEther("0.1")});
+        await factory.connect(tokenCreator).deployContract(salt, ERC20ByteCodeWithArgs, "ERC20", tokenName, tokenSymbol, {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
         tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;

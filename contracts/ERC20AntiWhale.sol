@@ -172,4 +172,12 @@ contract ERC20AntiWhale is IERC20AntiWhale, Indexable, Payable {
     function canUse(address _tokenAddress) public view returns (bool) {
         return canUseAntiWhale[_tokenAddress].active;
     }
+    /// @inheritdoc IERC20AntiWhale
+    function getOptions(
+        address _tokenAddress
+    ) public view returns (Options memory) {
+        if (!canUseAntiWhale[_tokenAddress].active)
+            revert TokenNotActiveOnAntiWhale();
+        return canUseAntiWhale[_tokenAddress];
+    }
 }

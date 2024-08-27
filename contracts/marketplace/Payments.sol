@@ -74,7 +74,7 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
         if (!services[_serviceId].active) revert ServiceNotActive(_serviceId);
         uint256 total = services[_serviceId].pricePerItem * _qty;
         if (msg.value != total) revert InvalidTotalAmount();
-        
+
         Invoice memory invoice = Invoice(
             msg.sender,
             services[_serviceId],
@@ -113,7 +113,7 @@ contract Payments is IPayments, Authorized, ReentrancyGuard {
     }
 
     /// @inheritdoc IPayments
-    function withdrawAll(address payable _to) public onlyOwner {
+    function withdrawAll(address payable _to) public onlyAuthorizedAdmin {
         _to.transfer(address(this).balance);
     }
 }
