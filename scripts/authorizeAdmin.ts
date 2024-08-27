@@ -1,7 +1,7 @@
 import { ethers } from "hardhat";
 import { Payments } from "../typechain-types";
-let contractAddress = "0xD5765b5d565227A27dD7C96B32b2600958c9cE9c";
-let authorizeAddress = "0x47285056773aeE79166BD0A0c5c875E5ff73534f";
+let contractAddress = "0xeE6017869F117aC037f8F4b213BA95442BC877b3";
+let authorizeAddress = "git com";
 let payments: Payments;
 
 async function main() {
