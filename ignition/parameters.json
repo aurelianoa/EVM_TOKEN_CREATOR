@@ -20,6 +20,11 @@
         "arbitrum_v3Factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
         "arbitrum_sepolia_v3Factory": "0x248AB79Bbb9bC29bB72f7Cd42F17e054Fc40188e",
 
+        "binance_nonfungiblePositionManager": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
+        "binance_test_nonfungiblePositionManager": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
+        "binance_v3Factory": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
+        "binance_test_v3Factory": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
+
         "localhost_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
         "localhost_v3Factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c"
     }

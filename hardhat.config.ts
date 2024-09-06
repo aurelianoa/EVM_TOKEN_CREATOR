@@ -107,6 +107,20 @@ const config: HardhatUserConfig = {
       accounts:
         process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
     },
+    binance: {
+      chainId: 56,
+      url: process.env.BINANCE_URL || "", // Infura url with projectId
+      accounts:
+        process.env.PRIVATE_KEY_MAINNET !== undefined
+          ? [process.env.PRIVATE_KEY_MAINNET]
+          : [], // add the account that will deploy the contract (private key)
+    },
+    binance_test: {
+      chainId: 97,
+      url: process.env.BINANCE_TESTNET_URL || "",
+      accounts:
+        process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
+    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS !== undefined,
@@ -120,6 +134,12 @@ const config: HardhatUserConfig = {
       base_sepolia: process.env.BASESCAN_API_KEY || "",
       polygon: process.env.POLYGONSCAN_API_KEY || "",
       polygon_amoy: process.env.POLYGONSCAN_API_KEY || "",
+      arbitrum: process.env.ARBITRUMSCAN_API_KEY || "",
+      arbitrum_sepolia: process.env.ARBITRUMSCAN_API_KEY || "",
+      avalanche: process.env.AVALANCHESCAN_API_KEY || "",
+      avalanche_fuji: process.env.AVALANCHESCAN_API_KEY || "",
+      binance: process.env.BINANCESCAN_API_KEY || "",
+      binance_test: process.env.BINANCESCAN_API_KEY || "",
     },
     customChains: [
       {
@@ -185,7 +205,23 @@ const config: HardhatUserConfig = {
           apiURL: "https://api.routescan.io/v2/network/fuji/evm/43113/etherscan",
           browserURL: "https://testnet.snowtrace.io/"
         }
-      }
+      },
+      {
+        network: "binance",
+        chainId: 56,
+        urls: {
+          apiURL: "https://api.bscscan.com/api",
+          browserURL: "https://bscscan.com/"
+        }
+      },
+      {
+        network: "binance_test",
+        chainId: 97,
+        urls: {
+          apiURL: "https://api-testnet.bscscan.com/api",
+          browserURL: "https://testnet.bscscan.com/"
+        }
+      },
     ]
   },
   
