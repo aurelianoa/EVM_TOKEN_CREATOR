@@ -77,7 +77,8 @@ contract ERC20Template is
         uint256 _initialSupply,
         uint256 _taxFee,
         bool _isAirdrop,
-        address[] memory globalExemptions 
+        address[] memory globalExemptions,
+        address[] memory globalSenderExemptions 
     )
         ERC20(name, symbol)
         Ownable(_owner)
@@ -99,6 +100,7 @@ contract ERC20Template is
         }
         _setAntiBotExemptions(globalExemptions);
         _setAntiWhaleExemptions(globalExemptions);
+        _setAntiWhaleSenderExemptions(globalSenderExemptions);
         _mint(_owner, initialSupply);
     }
     /// Exclude the address from the tax
@@ -174,5 +176,9 @@ contract ERC20Template is
             super._update(sender, taxAddress, tax);
         }
         super._update(sender, recipient, amount - tax);
+    }
+    /// BEP compatible
+    function getOwner() external view returns (address) {
+        return owner();
     }
 }
