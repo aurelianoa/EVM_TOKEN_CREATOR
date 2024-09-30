@@ -30,6 +30,11 @@
         "avalanche_v3Factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
         "avalamnhe_fuji_v3Factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
 
+        "blast_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
+        "blast_sepolia_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
+        "blast_v3Factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+        "blast_sepolia_v3Factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+
         "localhost_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
         "localhost_v3Factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
         "mainnet": "1000000000000000n",
@@ -44,6 +49,8 @@
         "avalanche_fuji": "1000000000000000n",
         "binance": "10000000000000000n",
         "binance_test": "1000000000000000n",
+        "blast": "1000000000000000n",
+        "blast_sepolia": "1000000000000000n",
         "localhost": "1000000000000000n"
         },
         "ERC20AntiBotLauncher": {
@@ -59,6 +66,8 @@
         "avalanche_fuji": "5000000000000000n",
         "binance": "50000000000000000n",
         "binance_test": "5000000000000000n",
+        "blast": "5000000000000000n",
+        "blast_sepolia": "5000000000000000n",
         "localhost": "5000000000000000n"
         },
         "ERC20AntiWhaleLauncher": {
@@ -74,6 +83,8 @@
         "avalanche_fuji": "5000000000000000n",
         "binance": "50000000000000000n",
         "binance_test": "5000000000000000n",
+        "blast": "5000000000000000n",
+        "blast_sepolia": "5000000000000000n",
         "localhost": "5000000000000000n"
         },
         "ERC20TokenFactoryLauncher": {
@@ -89,6 +100,8 @@
         "avalanche_fuji": "10000000000000000n",
         "binance": "190000000000000000n",
         "binance_test": "10000000000000000n",
+        "blast": "10000000000000000n",
+        "blast_sepolia": "10000000000000000n",
         "localhost": "10000000000000000n"
         },
         "ERC20TokenMultiSenderLauncher": {
@@ -104,6 +117,8 @@
         "avalanche_fuji": "100000000000000n",
         "binance": "1000000000000000n",
         "binance_test": "100000000000000n",
+        "blast": "100000000000000n",
+        "blast_sepolia": "100000000000000n",
         "localhost": "100000000000000n"
     }        
 }

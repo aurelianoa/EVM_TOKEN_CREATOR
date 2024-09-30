@@ -121,6 +121,20 @@ const config: HardhatUserConfig = {
       accounts:
         process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
     },
+    blast: {
+      chainId: 81457,
+      url: process.env.BLAST_URL || "", // Infura url with projectId
+      accounts:
+        process.env.PRIVATE_KEY_MAINNET !== undefined
+          ? [process.env.PRIVATE_KEY_MAINNET]
+          : [], // add the account that will deploy the contract (private key)
+    },
+    blast_sepolia: {
+      chainId: 168587773,
+      url: process.env.BLAST_SEPOLIA_URL || "",
+      accounts:
+        process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
+    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS !== undefined,
@@ -140,6 +154,8 @@ const config: HardhatUserConfig = {
       avalanche_fuji: process.env.AVALANCHESCAN_API_KEY || "",
       binance: process.env.BINANCESCAN_API_KEY || "",
       binance_test: process.env.BINANCESCAN_API_KEY || "",
+      blast: process.env.BLASTSCAN_API_KEY || "",
+      blast_test: process.env.BLASTSCAN_API_KEY || "",
     },
     customChains: [
       {
@@ -220,6 +236,22 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: "https://api-testnet.bscscan.com/api",
           browserURL: "https://testnet.bscscan.com/"
+        }
+      },
+      {
+        network: "blast",
+        chainId: 81457,
+        urls: {
+          apiURL: "https://api.blastscan.io/api",
+          browserURL: "https://blastscan.io/"
+        }
+      },
+      {
+        network: "blast_sepolia",
+        chainId: 168587773,
+        urls: {
+          apiURL: "https://api-sepolia.blastscan.io/api",
+          browserURL: "https://sepolia.blastscan.io/"
         }
       },
     ]
