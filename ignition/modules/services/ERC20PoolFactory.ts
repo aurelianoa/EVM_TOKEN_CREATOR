@@ -11,7 +11,7 @@ export const ERC20PoolFactoryLauncher = buildModule("ERC20PoolFactoryLauncher", 
     const v3Factory = networkName+"_v3Factory" as string;
 
     const { payments } = m.useModule(PaymentsLauncher);
-    m.call(payments, "addService", [serviceNameId, ethers.parseEther("0.001")]);
+    m.call(payments, "addService", [serviceNameId, m.getParameter(networkName)]);
     m.call(payments, "setService", [serviceNameId, true]);
     const ERC20PoolFactory = m.contract(
         "ERC20PoolFactory",

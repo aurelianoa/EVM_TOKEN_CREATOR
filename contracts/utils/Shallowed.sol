@@ -12,11 +12,12 @@ error WhaleDetected();
 abstract contract Shallowed {
     address public antiWhale = address(0);
     mapping(address => bool) public antiWhaleExemptions;
+    mapping(address => bool) public antiWhaleSenderExemptions;
     constructor(address _antiWhale) {
         antiWhale = _antiWhale;
     }
     modifier noWhales(address _to, uint256 _amount) {
-        if (!antiWhaleExemptions[_to]) {
+        if (!antiWhaleExemptions[_to] && !antiWhaleSenderExemptions[msg.sender]) {
            if (IERC20AntiWhale(antiWhale).isWhaleDetected(_to, _amount))
             revert WhaleDetected();
         }
@@ -32,6 +33,13 @@ abstract contract Shallowed {
     function _setAntiWhaleExemptions(address[] memory _exemptions) internal {
         for (uint256 i = 0; i < _exemptions.length; i++) {
             antiWhaleExemptions[_exemptions[i]] = true;
+        }
+    }
+    /// globally sets the exemptions
+    /// @param _exemptions the addresses to set as exemptions
+    function _setAntiWhaleSenderExemptions(address[] memory _exemptions) internal {
+        for (uint256 i = 0; i < _exemptions.length; i++) {
+            antiWhaleSenderExemptions[_exemptions[i]] = true;
         }
     }
 }

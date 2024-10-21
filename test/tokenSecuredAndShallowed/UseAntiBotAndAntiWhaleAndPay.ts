@@ -101,6 +101,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                     "uint256",
                     "uint256",
                     "bool",
+                    "address[]",
                     "address[]"
                 ], [
                     tokenName,
@@ -112,6 +113,7 @@ describe("Use AntiBot and AntiWhale and Pay", function () {
                     initialSupply,
                     tax,
                     false,
+                    [],
                     []
                 ]).slice(2);
         await factory.connect(tokenCreator).deployContract(salt, ERC20ByteCodeWithArgs, "ERC20", tokenName, tokenSymbol, {value: ethers.parseEther("0.1")});
