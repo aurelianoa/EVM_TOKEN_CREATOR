@@ -104,6 +104,23 @@
         "blast_sepolia": "10000000000000000n",
         "localhost": "10000000000000000n"
         },
+        "ERC20TokenFactoryDistributorLauncher": {
+        "mainnet": "20000000000000000n",
+        "sepolia": "20000000000000000n",
+        "base": "20000000000000000n",
+        "base_sepolia": "20000000000000000n",
+        "polygon": "98000000000000000000n",
+        "polygon_amoy": "20000000000000000n",
+        "arbitrum": "20000000000000000n",
+        "arbitrum_sepolia": "20000000000000000n",
+        "avalanche": "3800000000000000000n",
+        "avalanche_fuji": "20000000000000000n",
+        "binance": "380000000000000000n",
+        "binance_test": "20000000000000000n",
+        "blast": "20000000000000000n",
+        "blast_sepolia": "20000000000000000n",
+        "localhost": "20000000000000000n"
+        },
         "ERC20TokenMultiSenderLauncher": {
         "mainnet": "100000000000000n",
         "sepolia": "100000000000000n",
