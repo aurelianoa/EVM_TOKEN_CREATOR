@@ -1,0 +1,19 @@
+{
+    "network": {
+        "fullNode": "https://api.shasta.trongrid.io",
+        "solidityNode" : "https://api.shasta.trongrid.io",
+        "eventServer": "https://api.shasta.trongrid.io"
+    },
+    "contracts": {
+        "Indexer": "TEgJBLonyynZYpXt3LMtTXjjFHHDuDVrhr",
+        "Payments": "TXQoXoekPaUC1pEBH661MoiSpvfzYuLHgc",
+        "TokenFactory": "",
+        "TokenMultiSender": "",
+        "AntiBot": "",
+        "AntiWhale": ""
+    },
+    "fees" : {
+        "indexer": 1000000,
+        "payments": 1000000
+    }
+}
