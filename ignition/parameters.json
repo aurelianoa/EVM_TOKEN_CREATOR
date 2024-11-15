@@ -52,8 +52,8 @@
         "blast": "1000000000000000n",
         "blast_sepolia": "1000000000000000n",
         "localhost": "1000000000000000n"
-        },
-        "ERC20AntiBotLauncher": {
+    },
+    "ERC20AntiBotLauncher": {
         "mainnet": "5000000000000000n",
         "sepolia": "5000000000000000n",
         "base": "5000000000000000n",
@@ -69,8 +69,8 @@
         "blast": "5000000000000000n",
         "blast_sepolia": "5000000000000000n",
         "localhost": "5000000000000000n"
-        },
-        "ERC20AntiWhaleLauncher": {
+    },
+    "ERC20AntiWhaleLauncher": {
         "mainnet": "5000000000000000n",
         "sepolia": "5000000000000000n",
         "base": "5000000000000000n",
@@ -86,8 +86,8 @@
         "blast": "5000000000000000n",
         "blast_sepolia": "5000000000000000n",
         "localhost": "5000000000000000n"
-        },
-        "ERC20TokenFactoryLauncher": {
+    },
+    "ERC20TokenFactoryLauncher": {
         "mainnet": "10000000000000000n",
         "sepolia": "10000000000000000n",
         "base": "10000000000000000n",
@@ -103,8 +103,8 @@
         "blast": "10000000000000000n",
         "blast_sepolia": "10000000000000000n",
         "localhost": "10000000000000000n"
-        },
-        "ERC20TokenFactoryDistributorLauncher": {
+    },
+    "ERC20TokenFactoryDistributorLauncher": {
         "mainnet": "20000000000000000n",
         "sepolia": "20000000000000000n",
         "base": "20000000000000000n",
@@ -120,8 +120,8 @@
         "blast": "20000000000000000n",
         "blast_sepolia": "20000000000000000n",
         "localhost": "20000000000000000n"
-        },
-        "ERC20TokenMultiSenderLauncher": {
+    },
+    "ERC20TokenMultiSenderLauncher": {
         "mainnet": "100000000000000n",
         "sepolia": "100000000000000n",
         "base": "100000000000000n",
@@ -137,6 +137,9 @@
         "blast": "100000000000000n",
         "blast_sepolia": "100000000000000n",
         "localhost": "100000000000000n"
+    },
+    "PaymentsAuthorizedAdminLauncher": {
+        "authorizedAdmin": "0xa3F52F379f65Db60A27169a2cc35DFDA1df83585"
     }        
 }
 
