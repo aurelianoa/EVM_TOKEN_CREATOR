@@ -13,7 +13,7 @@ import {
     ERC20TemplateDistributor__factory,
 } from "../../typechain-types";
 
-describe.only("ERC20 Token deploy and pay", function () {
+describe("ERC20 Token deploy and pay", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let payments: Payments;

@@ -25,17 +25,24 @@ const config: HardhatUserConfig = {
             runs: 1000,
           },
         },
+      },
+      {
+        version: "0.6.6",
+        settings: {
+          optimizer: {
+            enabled: true,
+            runs: 1000,
+          },
+        },
       }
     ]
   },
   networks: {
     hardhat: {
-      gas: "auto",
       forking: {
         url: "https://sepolia.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 6462791,
+        blockNumber: 7298516,
       },
-      allowUnlimitedContractSize: true,
     },
     sepolia: {
       chainId: 11155111,
