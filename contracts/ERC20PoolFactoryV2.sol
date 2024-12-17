@@ -119,6 +119,7 @@ contract ERC20PoolFactoryV2 is Payable {
       address token,
       uint amountTokenDesired,
       uint amountTokenMin,
+      uint _amountETH,
       uint amountETHMin,
       address to,
       uint deadline,
@@ -126,7 +127,8 @@ contract ERC20PoolFactoryV2 is Payable {
     ) external payable {
         TransferHelper.safeTransferFrom(token, msg.sender, address(this), amountTokenDesired);
         TransferHelper.safeApprove(token, address(router), amountTokenDesired);
-        (uint amountToken, uint amountETH, uint liquidity) = router.addLiquidityETH{value: msg.value}(
+        
+        (uint amountToken, uint amountETH, uint liquidity) = router.addLiquidityETH{value: _amountETH}(
             token,
             amountTokenDesired,
             amountTokenMin,
@@ -134,15 +136,18 @@ contract ERC20PoolFactoryV2 is Payable {
             to,
             deadline
         );
+        
         /// if amountToken < amountTokenDesired, return the difference
         if(amountToken < amountTokenDesired) {
             TransferHelper.safeTransfer(token, to, amountTokenDesired - amountToken);
         }
         /// if amountETH < msg.value, return the difference
-        if(amountETH < msg.value) {
-            payable(to).transfer(msg.value - amountETH);
+        if(amountETH < _amountETH) {
+            payable(to).transfer(_amountETH - amountETH);
         }
-        payService(_projectId, token, 1);
+        
+        payServiceWithPrice(_projectId, token, 1, msg.value - _amountETH);
         emit PoolCreated(token, router.WETH(), liquidity);
+
     }
 }

@@ -25,25 +25,18 @@ const config: HardhatUserConfig = {
             runs: 1000,
           },
         },
-      },
-      {
-        version: "0.6.6",
-        settings: {
-          optimizer: {
-            enabled: true,
-            runs: 1000,
-          },
-        },
       }
     ]
   },
   networks: {
+    /*
     hardhat: {
       forking: {
         url: "https://sepolia.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 7298516,
+        blockNumber: 7299394,
       },
     },
+    */
     sepolia: {
       chainId: 11155111,
       url: process.env.SEPOLIA_URL || "",
@@ -159,8 +152,8 @@ const config: HardhatUserConfig = {
       arbitrum_sepolia: process.env.ARBITRUMSCAN_API_KEY || "",
       avalanche: process.env.AVALANCHESCAN_API_KEY || "",
       avalanche_fuji: process.env.AVALANCHESCAN_API_KEY || "",
-      binance: process.env.BINANCESCAN_API_KEY || "",
-      binance_test: process.env.BINANCESCAN_API_KEY || "",
+      binance: process.env.BSCSCAN_API_KEY || "",
+      binance_test: process.env.BSCSCAN_API_KEY || "",
       blast: process.env.BLASTSCAN_API_KEY || "",
       blast_test: process.env.BLASTSCAN_API_KEY || "",
     },
