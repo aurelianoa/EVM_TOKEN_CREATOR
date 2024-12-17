@@ -92,8 +92,8 @@ describe("Pool", function () {
     
     it.only("Should create a pool paying for the service", async function () {
 
-        const token0Amount = ethers.parseEther("10");
-        const token1Amount = ethers.parseEther("1");
+        const token0Amount = ethers.parseEther("100");
+        const token1Amount = ethers.parseEther("0.1");
         await tokenContract.connect(tokenCreator).approve(poolFactoryAddress, token0Amount);
         await USDT.connect(tokenCreator).approve(poolFactoryAddress, token1Amount);
         
@@ -103,7 +103,7 @@ describe("Pool", function () {
             amount0: token0Amount,
             amount1: token1Amount,
             amount1Min: ethers.parseEther("1"),
-            amount2Min: ethers.parseEther("1"),
+            amount2Min: ethers.parseEther("0"),
             to: tokenCreatorAddress,
             projectId: projectId
         }
