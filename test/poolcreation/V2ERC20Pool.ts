@@ -1,9 +1,9 @@
 import * as dotenv from "dotenv";
 import { expect } from "chai";
 import { ethers } from "hardhat";
-import { Signer } from "ethers";
-
-
+import { Signer, ethers as Ethers } from "ethers";
+import factoryABI from "../../scripts/abi/factory.json";
+import routerABI from "../../scripts/abi/router.json";
 import {
     ERC20TokenFactory,
     Indexer,
@@ -14,6 +14,7 @@ import {
     USDT
 } from "../../typechain-types";
 dotenv.config();
+
 describe.only("Pool V2", function () {
     let owner: Signer;
     let tokenCreator: Signer;
@@ -31,9 +32,11 @@ describe.only("Pool V2", function () {
     let poolFactoryAddress: string;
     let USDT: USDT;
     let USDTAddress: string;
+    let v2Factory: Ethers.Contract;
+    let router: Ethers.Contract;
     
-    const router =  process.env.V2_ROUTER_CONTRACT_ADDRESS_SEPOLIA ?? "";
-    const v2Factory = process.env.V2_FACTORY_CONTRACT_ADDRESS_SEPOLIA ?? "";
+    const routerAddress =  process.env.V2_ROUTER_CONTRACT_ADDRESS_SEPOLIA ?? "";
+    const v2FactoryAddress = process.env.V2_FACTORY_CONTRACT_ADDRESS_SEPOLIA ?? "";
     /// 10 addresses
 
     const serviceName = "ERC20CreationFee";
@@ -42,6 +45,12 @@ describe.only("Pool V2", function () {
     let serviceNameId: string;
     let poolServiceNameId: string;
     let projectId:string;
+
+    const poolAbi = [
+        "function token0() external view returns (address)",
+        "function token1() external view returns (address)",
+        "function balanceOf(address account) external view returns (uint)",
+    ]
 
     beforeEach(async function () {
         [ owner, tokenCreator ] = await ethers.getSigners();
@@ -72,7 +81,7 @@ describe.only("Pool V2", function () {
         await factory.connect(tokenCreator).deployContract(projectId, ERC20ByteCodeWithArgs, "ERC20", "MyToken", "MKT", {value: ethers.parseEther("0.1")});
         tokenAddress = ethers.getCreate2Address(factoryAddress, projectId, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
         const poolCreatorFactory = await ethers.getContractFactory("ERC20PoolFactoryV2");
-        poolFactory = await poolCreatorFactory.deploy(router, v2Factory, paymentsAddress, poolServiceName);
+        poolFactory = await poolCreatorFactory.deploy(routerAddress, v2FactoryAddress, paymentsAddress, poolServiceName);
         poolFactoryAddress = await poolFactory.getAddress();
         /// get the receivers addresses from the signers
         
@@ -87,6 +96,8 @@ describe.only("Pool V2", function () {
         const USDTFactory = await ethers.getContractFactory("USDT");
         USDT = await USDTFactory.connect(tokenCreator).deploy();
         USDTAddress = await USDT.getAddress();
+        v2Factory = new Ethers.Contract(v2FactoryAddress, factoryABI, tokenCreator);
+        router = new Ethers.Contract(routerAddress, routerABI, tokenCreator);
         
     });
     
@@ -122,6 +133,13 @@ describe.only("Pool V2", function () {
             {value: ethers.parseEther("0.1")}
         );
         expect(await tx).to.not.reverted;
+        const poolAddressFromFactory = await v2Factory.getPair(poolOptions.token0, poolOptions.token1);
+        const poolAddressFromERC20PoolFactoryV2 = await poolFactory.pairFor(poolOptions.token0, poolOptions.token1);
+        expect(poolAddressFromFactory).to.be.equal(poolAddressFromERC20PoolFactoryV2);
+
+        const pool = new Ethers.Contract(poolAddressFromFactory, poolAbi, tokenCreator);
+        const balance0 = await pool.balanceOf(tokenCreatorAddress);
+        expect(balance0).to.be.greaterThan(0);
     });
     it("should create a pool with ETH", async function () {
         const tokenAmount = ethers.parseEther("10000");
@@ -152,5 +170,12 @@ describe.only("Pool V2", function () {
             {value: ethAmount + serviceCost}
         );
         expect(await tx).to.not.reverted;
+        const WETHAddress = await router.WETH();
+        const poolAddressFromFactory = await v2Factory.getPair(poolOptions.token, WETHAddress);
+        const poolAddressFromERC20PoolFactoryV2 = await poolFactory.pairFor(poolOptions.token, WETHAddress);
+        expect(poolAddressFromFactory).to.be.equal(poolAddressFromERC20PoolFactoryV2);
+        const pool = new Ethers.Contract(poolAddressFromFactory, poolAbi, tokenCreator);
+        const balance0 = await pool.balanceOf(tokenCreatorAddress);
+        expect(balance0).to.be.greaterThan(0);
     })
 });

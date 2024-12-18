@@ -42,7 +42,7 @@ import { Payable } from "./utils/Payable.sol";
 import { IUniswapV2Router02 } from "@uniswap/v2-periphery/contracts/interfaces/IUniswapV2Router02.sol";
 import { IUniswapV2Factory } from "@uniswap/v2-core/contracts/interfaces/IUniswapV2Factory.sol";
 import { TransferHelper } from "@uniswap/lib/contracts/libraries/TransferHelper.sol";
-import { Math } from "@openzeppelin/contracts/utils/math/Math.sol";
+
 contract ERC20PoolFactoryV2 is Payable {
 
     IUniswapV2Router02 public immutable router;
@@ -58,8 +58,9 @@ contract ERC20PoolFactoryV2 is Payable {
         factory = IUniswapV2Factory(_factory);
     }
     /// events
-    event PoolCreated(address indexed tokenA, address indexed tokenB, uint256 liquidity);
-    /// 
+    event PoolCreated(address pair, address indexed tokenA, address indexed tokenB, uint256 liquidity);
+
+    /// create a pool on uniswap v2 with ERC20 tokens
     /// @param _tokenA the address of the first token
     /// @param _tokenB the address of the second token
     /// @param _amountADesired the amount of the first token desired to add to the pool
@@ -103,51 +104,77 @@ contract ERC20PoolFactoryV2 is Payable {
         if(amountB < _amountBDesired) {
             TransferHelper.safeTransfer(_tokenB, _to, _amountBDesired - amountB);
         }
-        payService(_projectId, _tokenA, 1);
-        emit PoolCreated(_tokenA, _tokenB, liquidity);
+        /// pay for the service and emit the event
+        address _pair = pairFor(_tokenA, _tokenB);
+        payService(_projectId, _pair, 1);
+        emit PoolCreated(_pair, _tokenA, _tokenB, liquidity);
         
     }
-    /// 
-    /// @param token the address of the token
-    /// @param amountTokenDesired the amount of the token desired to add to the pool
-    /// @param amountTokenMin the minimum amount of the token to add to the pool
-    /// @param amountETHMin the minimum amount of ETH to add to the pool
-    /// @param to the address to send the liquidity pool tokens to
-    /// @param deadline the deadline for the transaction
+    /// create a pool on uniswap v2 with a native token
+    /// @param _token the address of the token
+    /// @param _amountTokenDesired the amount of the token desired to add to the pool
+    /// @param _amountTokenMin the minimum amount of the token to add to the pool
+    /// @param _amountETHMin the minimum amount of ETH to add to the pool
+    /// @param _to the address to send the liquidity pool tokens to
+    /// @param _deadline the deadline for the transaction
     /// @param _projectId the project id
     function createPoolWithNativetoken(
-      address token,
-      uint amountTokenDesired,
-      uint amountTokenMin,
+      address _token,
+      uint _amountTokenDesired,
+      uint _amountTokenMin,
       uint _amountETH,
-      uint amountETHMin,
-      address to,
-      uint deadline,
+      uint _amountETHMin,
+      address _to,
+      uint _deadline,
       bytes32 _projectId
     ) external payable {
-        TransferHelper.safeTransferFrom(token, msg.sender, address(this), amountTokenDesired);
-        TransferHelper.safeApprove(token, address(router), amountTokenDesired);
+        TransferHelper.safeTransferFrom(_token, msg.sender, address(this), _amountTokenDesired);
+        TransferHelper.safeApprove(_token, address(router), _amountTokenDesired);
         
         (uint amountToken, uint amountETH, uint liquidity) = router.addLiquidityETH{value: _amountETH}(
-            token,
-            amountTokenDesired,
-            amountTokenMin,
-            amountETHMin,
-            to,
-            deadline
+            _token,
+            _amountTokenDesired,
+            _amountTokenMin,
+            _amountETHMin,
+            _to,
+            _deadline
         );
         
         /// if amountToken < amountTokenDesired, return the difference
-        if(amountToken < amountTokenDesired) {
-            TransferHelper.safeTransfer(token, to, amountTokenDesired - amountToken);
+        if(amountToken < _amountTokenDesired) {
+            TransferHelper.safeTransfer(_token, _to, _amountTokenDesired - amountToken);
         }
-        /// if amountETH < msg.value, return the difference
+        /// if amountETH < _amountETH, return the difference
         if(amountETH < _amountETH) {
-            payable(to).transfer(_amountETH - amountETH);
+            payable(_to).transfer(_amountETH - amountETH);
         }
-        
-        payServiceWithPrice(_projectId, token, 1, msg.value - _amountETH);
-        emit PoolCreated(token, router.WETH(), liquidity);
+        /// pay for the service and emit the event
+        address _weth = router.WETH();
+        address _pair = pairFor(_token, _weth);
+        payServiceWithPrice(_projectId, _token, 1, msg.value - _amountETH);
+        emit PoolCreated(_pair, _token, _weth, liquidity);
 
+    }
+
+    /// @dev adapted from UniswapV2Library
+
+    /// returns sorted token addresses, used to handle return values from pairs sorted in this order
+    function sortTokens(address tokenA, address tokenB) internal pure returns (address token0, address token1) {
+        require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
+        (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
+        require(token0 != address(0), 'UniswapV2Library: ZERO_ADDRESS');
+    }
+
+    /// calculates the CREATE2 address for a pair without making any external calls
+    /// @param tokenA the address of the first token
+    /// @param tokenB the address of the second token
+    function pairFor(address tokenA, address tokenB) public view returns (address pair) {
+        (address token0, address token1) = sortTokens(tokenA, tokenB);
+        pair = address(uint160(uint256(keccak256(abi.encodePacked(
+                hex'ff',
+                address(factory),
+                keccak256(abi.encodePacked(token0, token1)),
+                hex'96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f' // init code hash
+            )))));
     }
 }

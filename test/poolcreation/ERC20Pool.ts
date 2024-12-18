@@ -13,7 +13,7 @@ import {
     USDT
 } from "../../typechain-types";
 dotenv.config();
-describe("Pool", function () {
+describe("Pool V3", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;

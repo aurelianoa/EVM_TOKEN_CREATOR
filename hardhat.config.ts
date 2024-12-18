@@ -29,14 +29,15 @@ const config: HardhatUserConfig = {
     ]
   },
   networks: {
-    /*
+    
     hardhat: {
+      gas: "auto",
       forking: {
         url: "https://sepolia.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 7299394,
+        blockNumber: 7305280,
       },
     },
-    */
+
     sepolia: {
       chainId: 11155111,
       url: process.env.SEPOLIA_URL || "",
