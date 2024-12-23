@@ -53,6 +53,60 @@
         "blast_sepolia": "1000000000000000n",
         "localhost": "1000000000000000n"
     },
+    "ERC20PoolFactoryV2SingleLauncher": {
+        "mainnet_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "sepolia_router": "0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3",
+        "mainnet_factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+        "sepolia_factory": "0xF62c03E08ada871A0bEb309762E260a7a6a880E6",
+
+        "base_router": "0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1",
+        "base_sepolia_router": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "base_factory": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+        "base_sepolia_factory": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+
+        "polygon_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "polygon_amoy_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "polygon_factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+        "polygon_amoy_factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+
+        "arbitrum_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "arbitrum_sepolia_router": "0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65",
+        "arbitrum_factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+        "arbitrum_sepolia_factory": "0x248AB79Bbb9bC29bB72f7Cd42F17e054Fc40188e",
+
+        "binance_router": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
+        "binance_test_router": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
+        "binance_factory": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
+        "binance_test_factory": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
+
+        "avalanche_router": "0x655C406EBFa14EE2006250925e54ec43AD184f8B",
+        "avalamnhe_fuji_router": "0x655C406EBFa14EE2006250925e54ec43AD184f8B",
+        "avalanche_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
+        "avalamnhe_fuji_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
+
+        "blast_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
+        "blast_sepolia_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
+        "blast_factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+        "blast_sepolia_factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+
+        "localhost_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
+        "localhost_factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
+        "mainnet": "1000000000000000n",
+        "sepolia": "1000000000000000n",
+        "base": "1000000000000000n",
+        "base_sepolia": "1000000000000000n",
+        "polygon": "5000000000000000000n",
+        "polygon_amoy": "1000000000000000n",
+        "arbitrum": "1000000000000000n",
+        "arbitrum_sepolia": "1000000000000000n",
+        "avalanche": "250000000000000000n",
+        "avalanche_fuji": "1000000000000000n",
+        "binance": "10000000000000000n",
+        "binance_test": "1000000000000000n",
+        "blast": "1000000000000000n",
+        "blast_sepolia": "1000000000000000n",
+        "localhost": "1000000000000000n"
+    },
     "ERC20PoolFactoryV2Launcher": {
         "mainnet_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
         "sepolia_router": "0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3",
