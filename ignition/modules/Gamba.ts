@@ -5,6 +5,7 @@ import { ERC20AntiBotLauncher } from "./services/ERC20AntiBot";
 import { ERC20AntiWhaleLauncher } from "./services/ERC20AntiWhale";
 import { ERC20TokenMultiSenderLauncher } from "./services/ERC20TokenMultiSender";
 import { ERC20PoolFactoryLauncher } from "./services/ERC20PoolFactory";
+import { ERC20PoolFactoryV2Launcher } from "./services/ERC20PoolFactoryV2";
 
 export default buildModule("Gamba", (m) => {
     const { ERC20TokenFactory } = m.useModule(ERC20TokenFactoryLauncher);
@@ -13,6 +14,15 @@ export default buildModule("Gamba", (m) => {
     const { ERC20AntiWhale } = m.useModule(ERC20AntiWhaleLauncher);
     const { ERC20TokenMultiSender } = m.useModule(ERC20TokenMultiSenderLauncher);
     const { ERC20PoolFactory } = m.useModule(ERC20PoolFactoryLauncher);
+    const { ERC20PoolFactoryV2 } = m.useModule(ERC20PoolFactoryV2Launcher);
 
-    return { ERC20TokenFactory, ERC20TokenFactoryDistributor, ERC20AntiBot, ERC20AntiWhale, ERC20TokenMultiSender, ERC20PoolFactory };
+    return { 
+        ERC20TokenFactory,
+        ERC20TokenFactoryDistributor,
+        ERC20AntiBot,
+        ERC20AntiWhale,
+        ERC20TokenMultiSender,
+        ERC20PoolFactory,
+        ERC20PoolFactoryV2 
+    };
 })

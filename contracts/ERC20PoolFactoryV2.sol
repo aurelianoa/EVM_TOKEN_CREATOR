@@ -38,12 +38,12 @@ pragma abicoder v2;
  */
 /// @title PoolFactory Uniswap V2
 /// @author Smithii
-import { Payable } from "./utils/Payable.sol";
+import { PayableV2 } from "./utils/PayableV2.sol";
 import { IUniswapV2Router02 } from "@uniswap/v2-periphery/contracts/interfaces/IUniswapV2Router02.sol";
 import { IUniswapV2Factory } from "@uniswap/v2-core/contracts/interfaces/IUniswapV2Factory.sol";
 import { TransferHelper } from "@uniswap/lib/contracts/libraries/TransferHelper.sol";
 
-contract ERC20PoolFactoryV2 is Payable {
+contract ERC20PoolFactoryV2 is PayableV2 {
 
     IUniswapV2Router02 public immutable router;
     IUniswapV2Factory public immutable factory;
@@ -53,7 +53,7 @@ contract ERC20PoolFactoryV2 is Payable {
         address _factory,
         address _payments,
         string memory _serviceId
-    ) Payable(_payments, _serviceId) {
+    ) PayableV2(_payments, _serviceId) {
         router = IUniswapV2Router02(_router);
         factory = IUniswapV2Factory(_factory);
     }
