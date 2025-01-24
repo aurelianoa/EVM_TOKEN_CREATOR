@@ -6,5 +6,7 @@
   "ERC20PoolFactoryLauncher#ERC20PoolFactory": "0x9A78aEBCEbb910756C88599FB7AE730C91A8350c",
   "ERC20TokenFactoryLauncher#ERC20TokenFactory": "0x83B0DE2C73805CDd267ce96d2eba6852e063D9Bf",
   "ERC20TokenMultiSenderLauncher#ERC20TokenMultiSender": "0xc0EaA4EfE5Be2B447605d0dB1f62547c79Cc4543",
-  "ERC20TokenFactoryDistributorLauncher#ERC20TokenFactoryDistributor": "0x291cD878F871a6A49dC360E3c1777bCC5458019D"
+  "ERC20TokenFactoryDistributorLauncher#ERC20TokenFactoryDistributor": "0x291cD878F871a6A49dC360E3c1777bCC5458019D",
+  "ERC20PoolFactoryV2SingleLauncher#ERC20PoolFactoryV2": "0x9fe4Db755bdf1605Ce034b6968D3767AbAC73E12",
+  "ERC20PoolFactoryV2SingleLauncher#ERC20PoolFactoryV2_2": "0x206367D584e3b535D81141Ff5BFe26d5109b4570"
 }

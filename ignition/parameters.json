@@ -84,10 +84,49 @@
         "avalanche_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
         "avalamnhe_fuji_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
 
+        "blast_router": "0xBB66Eb1c5e875933D44DAe661dbD80e5D9B03035",
         "blast_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
         "blast_sepolia_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
         "blast_factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
         "blast_sepolia_factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+
+
+        
+        "mainnet_router2": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "sepolia_router2": "0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3",
+        "mainnet_factory2": "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
+        "sepolia_factory2": "0xF62c03E08ada871A0bEb309762E260a7a6a880E6",
+
+        "base_router2": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+        "base_sepolia_router2": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "base_factory2": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+        "base_sepolia_factory2": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+
+        "polygon_router2": "0xedf6066a2b290C185783862C7F4776A2C8077AD1",
+        "polygon_amoy_router2": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "polygon_factory2": "0x9e5A52f57b3038F1B8EeE45F28b3C1967e22799C",
+        "polygon_amoy_factory2": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+
+        "arbitrum_router2": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+        "arbitrum_sepolia_router2": "0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65",
+        "arbitrum_factory2": "0xf1D7CC64Fb4452F05c498126312eBE29f30Fbcf9",
+        "arbitrum_sepolia_factory2": "0x248AB79Bbb9bC29bB72f7Cd42F17e054Fc40188e",
+
+        "binance_router2": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+        "binance_test_router2": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
+        "binance_factory2": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+        "binance_test_factory2": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
+
+        "avalanche_router2": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+        "avalamnhe_fuji_router2": "0x655C406EBFa14EE2006250925e54ec43AD184f8B",
+        "avalanche_factory2": "0x9e5A52f57b3038F1B8EeE45F28b3C1967e22799C",
+        "avalamnhe_fuji_factory2": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
+
+        "blast_router2": "0xBB66Eb1c5e875933D44DAe661dbD80e5D9B03035",
+        "blast_factory2": "0x5C346464d33F90bABaf70dB6388507CC889C1070",
+        "blast_sepolia_factory2": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+        "blast_sepolia_router2": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",
+
 
         "localhost_nonfungiblePositionManager": "0x1238536071E1c677A632429e3655c799b22cDA52",
         "localhost_factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
@@ -138,6 +177,7 @@
         "avalanche_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
         "avalamnhe_fuji_factory": "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD",
 
+        "blast_router": "0xBB66Eb1c5e875933D44DAe661dbD80e5D9B03035",
         "blast_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
         "blast_sepolia_nonfungiblePositionManager": "0xB218e4f7cF0533d4696fDfC419A0023D33345F28",
         "blast_factory": "0x792edAdE80af5fC680d96a2eD80A44247D2Cf6Fd",

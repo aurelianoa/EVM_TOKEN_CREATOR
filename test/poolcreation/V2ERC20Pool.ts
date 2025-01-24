@@ -149,7 +149,7 @@ describe.only("Pool V2", function () {
 
         const poolOptions = {
             token: tokenAddress,
-            mountTokenDesired: tokenAmount,
+            amountTokenDesired: tokenAmount,
             amountTokenMin: ethers.parseEther("100"),
             ethAmount: ethAmount,
             amountETHMin: ethers.parseEther("0.01"),
@@ -160,7 +160,7 @@ describe.only("Pool V2", function () {
         const timeout = (blockTimestamp ?? 0 ) * 2;
         const tx = poolFactory.connect(tokenCreator).createPoolWithNativetoken(
             poolOptions.token,
-            poolOptions.mountTokenDesired,
+            poolOptions.amountTokenDesired,
             poolOptions.amountTokenMin,
             poolOptions.ethAmount,
             poolOptions.amountETHMin,
