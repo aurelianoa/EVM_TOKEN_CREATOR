@@ -15,7 +15,7 @@ import {
 } from "../../typechain-types";
 dotenv.config();
 
-describe.only("Pool V2", function () {
+describe("Pool V2", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;

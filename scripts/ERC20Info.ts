@@ -5,7 +5,7 @@ async function main() {
     
 
     const contract = await ethers.getContractFactory("ERC20Template");
-    erc20 = contract.attach("0x958C21aF80FfE7dBC2FA649B458606ED17e46a8f") as ERC20Template;
+    erc20 = contract.attach("0x39B27086b77c42E6B034c1a3cf95c72aEFf1e8F5") as ERC20Template;
     
     const owner = await erc20.owner();
     console.log("Owner: ", owner);

@@ -13,7 +13,7 @@ const poolFactoryAddressString = "0x2A5DCb1Ac0369107409512696e0b407176985aC4";
 const nonFungiblePositionManagerAddressString = "0x1238536071E1c677A632429e3655c799b22cDA52";
 
 const contractInfo = require("../artifacts/build-info/f298c3b7625a726912f4b1824e977ef2.json");
-const contractCode = require("../built-contracts/ERC20TemplateV2Mini.json")
+const contractCode = require("../built-contracts/ERC20TemplateMini.json")
 
 /// TOKEN INFO
 

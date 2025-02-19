@@ -33,8 +33,8 @@ const config: HardhatUserConfig = {
     hardhat: {
       gas: "auto",
       forking: {
-        url: "https://sepolia.infura.io/v3/7f1bdd5b024b481a86aeb3ee9588a2af",
-        blockNumber: 7305280,
+        url: process.env.BINANCE_TESTNET_URL || "",
+        blockNumber: 48418986,
       },
     },
 
