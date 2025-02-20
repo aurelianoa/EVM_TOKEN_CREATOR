@@ -82,6 +82,10 @@ contract ERC20PoolFactoryPS is PayableV2 {
     /// events
     event PoolCreated(PoolKey key, address indexed tokenA, address indexed tokenB);
 
+    function orderTokens(address tokenA, address tokenB) public pure returns (address, address) {
+        return tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
+    }
+
     /// create a pool on uniswap v2 with ERC20 tokens
     /// @param _tokenA the address of the first token
     /// @param _tokenB the address of the second token
@@ -107,9 +111,8 @@ contract ERC20PoolFactoryPS is PayableV2 {
         TransferHelper.safeApprove(_tokenB, address(permit2), _amountBDesired);
         
         // create the pool key
-        
-        address _currency0 = _tokenA < _tokenB ? _tokenA : _tokenB;
-        address _currency1 = _tokenA < _tokenB ? _tokenB : _tokenA;
+        (address _currency0, address _currency1) = orderTokens(_tokenA, _tokenB);
+
         PoolKey memory key = PoolKey({
             currency0: _currency0,
             currency1: _currency1,
@@ -129,7 +132,7 @@ contract ERC20PoolFactoryPS is PayableV2 {
 
         /// pay for the service and emit the event
         payService(_projectId, _tokenA, 1);
-        
+
         emit PoolCreated(key, _tokenA, _tokenB);
         
     }
@@ -168,9 +171,24 @@ contract ERC20PoolFactoryPS is PayableV2 {
         positionManager.modifyLiquidities(data, block.timestamp);
     }
 
-    function toId(PoolKey memory poolKey) internal pure returns (bytes32 poolId) {
+    function poolId(address _tokenA, address _tokenB) public view returns (bytes32) {
+        (address _currency0, address _currency1) = orderTokens(_tokenA, _tokenB);
+        PoolKey memory key =
+            PoolKey({
+                currency0: _currency0,
+                currency1: _currency1,
+                hooks: IHooks(address(0)),
+                poolManager: poolManager,
+                fee: uint24(3000), // 0.3% fee
+                // tickSpacing: 10
+                parameters: bytes32(0).setTickSpacing(10)
+            });
+        return toId(key);
+    }
+
+    function toId(PoolKey memory poolKey) internal pure returns (bytes32 _poolId) {
         assembly ("memory-safe") {
-            poolId := keccak256(poolKey, mul(32, 6))
+            _poolId := keccak256(poolKey, mul(32, 6))
         }
     }
 }

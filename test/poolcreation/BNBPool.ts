@@ -100,7 +100,7 @@ describe.only("Pool BNB Pancake Swap", function () {
       const poolManagerOwner = await poolManagerContract.owner();
       expect(poolManagerOwner).to.be.equal("0x42571B8414c68B63A2729146CE93F23639d25399");
     });
-    it.only("Should create a pool paying for the service", async function () {
+    it("Should create a pool paying for the service", async function () {
       const errorDecoder = ErrorDecoder.create([psPoolManagerAbi, psPositionManagerAbi, psVaultAbi]);
       const token0Amount = ethers.parseEther("100");
       const token1Amount = ethers.parseEther("1");
@@ -135,5 +135,17 @@ describe.only("Pool BNB Pancake Swap", function () {
         throw decodedError ? {message: decodedError.reason} : error;
       }
       
+    });
+    it("Should calculate poolId", async function () {
+      const poolOptions = {
+        token0: tokenAddress,
+        token1: USDTAddress,
+        amount0: ethers.parseEther("100"),
+        amount1: ethers.parseEther("1"),
+        to: tokenCreatorAddress,
+        projectId: projectId
+      };
+      const poolId = await poolFactory.poolId(poolOptions.token0, poolOptions.token1);
+      console.log('poolId', poolId);
     });
 });
