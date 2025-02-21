@@ -201,6 +201,30 @@
         "blast_sepolia": "1000000000000000n",
         "localhost": "1000000000000000n"
     },
+    "ERC20PoolFactoryPSLauncher": {
+
+        "binance_poolManager": "",
+        "binance_test_poolManager": "0x969D90aC74A1a5228b66440f8C8326a8dA47A5F9",
+        "binance_positionManager": "",
+        "binance_test_positionManager": "0x89A7D45D007077485CB5aE2abFB740b1fe4FF574",
+        "binance_permit2": "",
+        "binance_test_permit2": "0x31c2F6fcFf4F8759b3Bd5Bf0e1084A055615c768",
+
+        "binance": "10000000000000000n",
+        "binance_test": "1000000000000000n"
+    },
+    "ERC20PoolFactoryPSSingleLauncher": {
+
+        "binance_poolManager": "",
+        "binance_test_poolManager": "0x969D90aC74A1a5228b66440f8C8326a8dA47A5F9",
+        "binance_positionManager": "",
+        "binance_test_positionManager": "0x89A7D45D007077485CB5aE2abFB740b1fe4FF574",
+        "binance_permit2": "",
+        "binance_test_permit2": "0x31c2F6fcFf4F8759b3Bd5Bf0e1084A055615c768",
+
+        "binance": "10000000000000000n",
+        "binance_test": "1000000000000000n"
+    },
     "ERC20AntiBotLauncher": {
         "mainnet": "5000000000000000n",
         "sepolia": "5000000000000000n",
