@@ -146,6 +146,15 @@
         "blast_sepolia": "1000000000000000n",
         "localhost": "1000000000000000n"
     },
+    "ERC20PoolFactoryPSV2SingleLauncher": {
+        "binance_psRouter": "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+        "binance_test_psRouter": "0xD99D1c33F9fC3444f8101754aBC46c52416550D1",
+        "binance_psFactory": "0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73",
+        "binance_test_psFactory": "0x6725F303b657a9451d8BA641348b6761A6CC7a17",
+
+        "binance": "10000000000000000n",
+        "binance_test": "1000000000000000n"
+    },
     "ERC20PoolFactoryV2Launcher": {
         "mainnet_router": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
         "sepolia_router": "0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3",

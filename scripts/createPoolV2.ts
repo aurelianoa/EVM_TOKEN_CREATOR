@@ -12,9 +12,6 @@ let usdtAddress: string | Addressable;
 let signer: Signer;
 let signerAddress: string;
 
-const erc20DeployedAddress = '0xb0cFaBDC78d08d4D5022AaECFAB97cB9FE13b6fC';
-const usdtDeployedAddress = '0x2A2A5375c88c9d68003433DEd1385c763FB05431';
-
 const routerAddress = process.env.V2_ROUTER_CONTRACT_ADDRESS_SEPOLIA ?? "";
 const factoryAddress = process.env.V2_FACTORY_CONTRACT_ADDRESS_SEPOLIA ?? "";
 

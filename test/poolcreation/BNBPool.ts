@@ -20,7 +20,7 @@ import {
 
 dotenv.config();
 
-describe.only("Pool BNB Pancake Swap", function () {
+describe("Pool BNB Pancake Swap", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;

@@ -34,7 +34,7 @@ const config: HardhatUserConfig = {
       gas: "auto",
       forking: {
         url: process.env.BINANCE_TESTNET_URL || "",
-        blockNumber: 48418986,
+        blockNumber: 48675307,
       },
     },
 
