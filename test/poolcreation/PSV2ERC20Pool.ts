@@ -15,7 +15,7 @@ import {
 } from "../../typechain-types";
 dotenv.config();
 
-describe.only("Pool PS V2", function () {
+describe("Pool PS V2", function () {
     let owner: Signer;
     let tokenCreator: Signer;
     let factory: ERC20TokenFactory;
@@ -101,7 +101,7 @@ describe.only("Pool PS V2", function () {
         
     });
     
-    it.only("Should create a pool paying for the service", async function () {       
+    it("Should create a pool paying for the service", async function () {       
         const token0Amount = ethers.parseEther("100");
         const token1Amount = ethers.parseEther("1");
         await tokenContract.connect(tokenCreator).approve(poolFactoryAddress, token0Amount);
