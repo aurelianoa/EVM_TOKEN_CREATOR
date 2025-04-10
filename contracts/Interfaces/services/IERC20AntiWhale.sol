@@ -91,5 +91,5 @@ interface IERC20AntiWhale {
     /// @param _tokenAddress the address to check
     function getOptions(
         address _tokenAddress
-    ) external returns (Options memory);
+    ) external view returns (Options memory);
 }

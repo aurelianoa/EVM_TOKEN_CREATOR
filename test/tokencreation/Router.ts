@@ -16,6 +16,7 @@ import {
     ERC20TemplateDistributor__factory,
     Router,
 } from "../../typechain-types";
+import exp from "constants";
 
 describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
     let owner: Signer;
@@ -303,6 +304,120 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
         expect(balance2).to.be.equal(initialSupply * 50n / 100n);
     
         
+      });
+      it("Should get the token info", async function () {
+        const options:Options = {
+          maxAmountPerTrade: 100n,
+          maxAmountTotal: 1000n,
+          timeLimitPerTrade: 10n,
+          activePeriod: 100n,
+          activePeriodStarted: 0n,
+          active: true
+        };
+        const tokenOptions:TokenOptions = {
+          _projectId: salt,
+          _byteCode: ERC20ByteCodeWithArgs,
+          _type: "ERC20",
+          _name: tokenName,
+          _symbol: tokenSymbol,
+          _accounts: [],
+          _amounts: []
+        }
+        tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+        await router.connect(tokenCreator).createToken(
+          salt,
+          tokenAddress,
+          false,
+          serviceName,
+          antibotServiceName,
+          antiWhaleServiceName,
+          tokenOptions,
+          true,
+          options,
+        {value: ethers.parseEther("0.3")}); /// tokenFactory + antiBot + antiWhale fees
+        
+        
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
+        const tokenInfo = await router.getTokenInfo(
+          tokenAddress,
+          salt,
+          antibotServiceName,
+          antiWhaleServiceName
+        );
+        //console.log('TokenInfo', tokenInfo);
+        expect(tokenInfo[0]).to.be.equal('ERC20');
+        expect(tokenInfo[1]).to.be.equal(tokenName);
+        expect(tokenInfo[2]).to.be.equal(tokenSymbol);
+        expect(tokenInfo[3]).to.be.equal(tokenCreatorAddress);
+        expect(tokenInfo[4]).to.be.equal(salt);
+        expect(tokenInfo[5]).to.be.equal(true);
+      });
+
+      it.only("Should update the token on Antibot and get the token info", async function () {
+        const options:Options = {
+          maxAmountPerTrade: 100n,
+          maxAmountTotal: 1000n,
+          timeLimitPerTrade: 10n,
+          activePeriod: 100n,
+          activePeriodStarted: 0n,
+          active: true
+        };
+        const tokenOptions:TokenOptions = {
+          _projectId: salt,
+          _byteCode: ERC20ByteCodeWithArgs,
+          _type: "ERC20",
+          _name: tokenName,
+          _symbol: tokenSymbol,
+          _accounts: [],
+          _amounts: []
+        }
+        tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
+        await router.connect(tokenCreator).createToken(
+          salt,
+          tokenAddress,
+          false,
+          serviceName,
+          antibotServiceName,
+          antiWhaleServiceName,
+          tokenOptions,
+          true,
+          options,
+        {value: ethers.parseEther("0.3")}); /// tokenFactory + antiBot + antiWhale fees
+        
+        
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
+        const tokenInfo = await router.getTokenInfo(
+          tokenAddress,
+          salt,
+          antibotServiceName,
+          antiWhaleServiceName
+        );
+        //console.log('TokenInfo', tokenInfo);
+        expect(tokenInfo[0]).to.be.equal('ERC20');
+        expect(tokenInfo[1]).to.be.equal(tokenName);
+        expect(tokenInfo[2]).to.be.equal(tokenSymbol);
+        expect(tokenInfo[3]).to.be.equal(tokenCreatorAddress);
+        expect(tokenInfo[4]).to.be.equal(salt);
+        expect(tokenInfo[5]).to.be.equal(true);
+
+        expect(await antiBot.isActive(tokenAddress)).to.be.true;
+
+        /// deactivate the antibot
+        const AntiBotOptions = {
+          _antiBotServiceName: antibotServiceName,
+          _antiBotServiceId: antibotServiceNameId,
+          _projectId: salt,
+          _tokenAddress: tokenAddress,
+          _setAntiBot: false,
+          _action: 'setActive'
+        }
+        await router.connect(tokenCreator).AntiBot(
+          AntiBotOptions,
+          {value: ethers.parseEther("0")}
+        );
+        expect(await antiBot.isActive(tokenAddress)).to.be.false;
       });
     });
 });

@@ -73,5 +73,5 @@ interface IIndexer {
     /// @return address[] the contracts of the project
     function getProjectInfoByIndex(
         bytes32 _projectId
-    ) external returns (address, Contract[] memory);
+    ) external view returns (address, Contract[] memory);
 }

@@ -49,7 +49,7 @@ interface IERC20AntiBot {
     function setActive(address _tokenAddress, bool _active) external;
     /// Check if the token address is active to use the Antibot
     /// @param _tokenAddress the address to check
-    function isActive(address _tokenAddress) external returns (bool);
+    function isActive(address _tokenAddress) external view returns (bool);
     /// Get if the token address can use the Antibot
     /// @param _tokenAddress the address to check
     function canUse(address _tokenAddress) external returns (bool);
