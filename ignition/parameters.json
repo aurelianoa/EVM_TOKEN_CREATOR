@@ -339,6 +339,23 @@
         "blast_sepolia": "10000000000000000n",
         "localhost": "10000000000000000n"
     },
+    "PaymentsDextoolsLauncher": {
+        "mainnet": "10000000000000000n",
+        "sepolia": "10000000000000000n",
+        "base": "10000000000000000n",
+        "base_sepolia": "10000000000000000n",
+        "polygon": "49000000000000000000n",
+        "polygon_amoy": "10000000000000000n",
+        "arbitrum": "10000000000000000n",
+        "arbitrum_sepolia": "10000000000000000n",
+        "avalanche": "1900000000000000000n",
+        "avalanche_fuji": "10000000000000000n",
+        "binance": "190000000000000000n",
+        "binance_test": "10000000000000000n",
+        "blast": "10000000000000000n",
+        "blast_sepolia": "10000000000000000n",
+        "localhost": "10000000000000000n"
+    },
     "PaymentsNFTSnapshotLauncher": {
         "mainnet": "10000000000000000n",
         "sepolia": "10000000000000000n",

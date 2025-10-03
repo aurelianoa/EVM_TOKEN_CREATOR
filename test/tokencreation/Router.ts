@@ -113,6 +113,7 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
       
       await indexer.setAuthorizedOperator(factoryAddress, true);
       await indexer.setAuthorizedOperator(factoryAddressDist, true);
+  
       serviceNameId =  ethers.solidityPackedKeccak256(['string'], [serviceName]);
       await payments.addService(serviceNameId, ethers.parseEther("0.1"));
       await payments.setService(serviceNameId, true);
@@ -147,6 +148,7 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
       );
       
       routerAddress = await router.getAddress();
+      await indexer.setAuthorizedOperator(routerAddress, true);
       
       await payments.addService(antibotServiceNameId, ethers.parseEther("0.1"));
       await payments.setService(antibotServiceNameId, true);
@@ -178,7 +180,7 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
           ], [
               tokenName,
               tokenSymbol, 
-              routerAddress, // partial owner
+              tokenCreatorAddress, // partial owner
               taxReceiverAddress,
               antiBotAddress,
               antiWhaleAddress,
@@ -226,33 +228,34 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
           timeLimitPerTrade: 10n,
           activePeriod: 100n,
           activePeriodStarted: 0n,
-          active: true
+          active: false
         };
         const tokenOptions:TokenOptions = {
           _projectId: salt,
-          _byteCode: ERC20ByteCodeWithArgs,
+          _byteCode: ERC20ByteCodeWithArgsDist,
           _type: "ERC20",
           _name: tokenName,
           _symbol: tokenSymbol,
           _accounts: [],
           _amounts: []
         }
-        tokenAddress = ethers.getCreate2Address(factoryAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgs]));
-        await router.connect(tokenCreator).createToken(
+        tokenAddress = ethers.getCreate2Address(routerAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgsDist]));
+        await router.connect(tokenCreator).createTokenBundle(
           salt,
-          tokenAddress,
           false,
-          serviceName,
+          initialSupply,
+          tokenCreatorAddress,
+          serviceNameDist,
           antibotServiceName,
           antiWhaleServiceName,
           tokenOptions,
-          true,
+          false,
           options,
-        {value: ethers.parseEther("0.3")}); /// tokenFactory + antiBot + antiWhale fees
+        {value: ethers.parseEther("0.4")}); /// tokenFactory + antiBot + antiWhale fees
         
         
-        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
-        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20TemplateDistributor");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20TemplateDistributor;
         const regiteredOwnerAddress = await tokenContract.owner();
         expect(regiteredOwnerAddress).to.be.equal(tokenCreatorAddress);
         const balance = await tokenContract.balanceOf(tokenCreatorAddress);
@@ -267,7 +270,7 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
           timeLimitPerTrade: 10n,
           activePeriod: 100n,
           activePeriodStarted: 0n,
-          active: true
+          active: false
         };
         const tokenOptions:TokenOptions = {
           _projectId: salt,
@@ -278,33 +281,98 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
           _accounts: [receiverAddress, receiver2Address],
           _amounts: [50,50]
         }        
-        tokenAddress = ethers.getCreate2Address(factoryAddressDist, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgsDist]));
-        await router.connect(tokenCreator).createToken(
+        tokenAddress = ethers.getCreate2Address(routerAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgsDist]));
+        await router.connect(tokenCreator).createTokenBundle(
           salt,
-          tokenAddress,
           true,
+          initialSupply,
+          tokenCreatorAddress,
+          serviceNameDist,
+          antibotServiceName,
+          antiWhaleServiceName,
+          tokenOptions,
+          false,
+          options,
+        {value: ethers.parseEther("0.4")}); /// tokenFactory+distribute + antiBot + antiWhale fees
+        
+        
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20TemplateDistributor");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20TemplateDistributor;
+        const regiteredOwnerAddress = await tokenContract.owner();
+        expect(regiteredOwnerAddress).to.be.equal(tokenCreatorAddress);
+        const balance = await tokenContract.balanceOf(receiverAddress);
+        const balance2 = await tokenContract.balanceOf(receiver2Address);
+        const _initialSupply = await tokenContract.totalSupply();
+
+        expect(balance).to.be.equal(_initialSupply * 50n / 100n);
+        expect(balance2).to.be.equal(_initialSupply * 50n / 100n);
+    
+        
+      });
+      it.only("Should deploy the contract with Antibot", async function () {
+        const options:Options = {
+          maxAmountPerTrade: 100n,
+          maxAmountTotal: 1000n,
+          timeLimitPerTrade: 10n,
+          activePeriod: 100n,
+          activePeriodStarted: 0n,
+          active: false
+        };
+        const tokenOptions:TokenOptions = {
+          _projectId: salt,
+          _byteCode: ERC20ByteCodeWithArgsDist,
+          _type: "ERC20",
+          _name: tokenName,
+          _symbol: tokenSymbol,
+          _accounts: [],
+          _amounts: []
+        }
+        tokenAddress = ethers.getCreate2Address(routerAddress, salt, ethers.solidityPackedKeccak256(["bytes"] , [ERC20ByteCodeWithArgsDist]));
+        await router.connect(tokenCreator).createTokenBundle(
+          salt,
+          false,
+          initialSupply,
+          tokenCreatorAddress,
           serviceNameDist,
           antibotServiceName,
           antiWhaleServiceName,
           tokenOptions,
           true,
           options,
-        {value: ethers.parseEther("0.4")}); /// tokenFactory+distribute + antiBot + antiWhale fees
+        {value: ethers.parseEther("0.4")}); /// tokenFactory + antiBot + antiWhale fees
         
         
-        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20Template");
-        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20Template;
+        const ERC20TemplateFactory = await ethers.getContractFactory("ERC20TemplateDistributor");
+        tokenContract = ERC20TemplateFactory.attach(tokenAddress) as ERC20TemplateDistributor;
         const regiteredOwnerAddress = await tokenContract.owner();
         expect(regiteredOwnerAddress).to.be.equal(tokenCreatorAddress);
-        const balance = await tokenContract.balanceOf(receiverAddress);
-        const balance2 = await tokenContract.balanceOf(receiver2Address);
-        const initialSupply = await tokenContract.totalSupply();
+        const balance = await tokenContract.balanceOf(tokenCreatorAddress);
+        expect(balance).to.be.equal(ethers.parseEther("1000000"));
 
-        expect(balance).to.be.equal(initialSupply * 50n / 100n);
-        expect(balance2).to.be.equal(initialSupply * 50n / 100n);
-    
+        const tokenInfo = await router.getTokenInfo(
+          tokenAddress,
+          salt,
+          antibotServiceName,
+          antiWhaleServiceName
+        );
+        //console.log('TokenInfo', tokenInfo);
+        expect(tokenInfo[0]).to.be.equal('ERC20');
+        expect(tokenInfo[1]).to.be.equal(tokenName);
+        expect(tokenInfo[2]).to.be.equal(tokenSymbol);
+        expect(tokenInfo[3]).to.be.equal(tokenCreatorAddress);
+        expect(tokenInfo[4]).to.be.equal(salt);
+        expect(tokenInfo[5]).to.be.equal(true);
+
+        expect(await antiBot.isActive(tokenAddress)).to.be.true;
+
+        await antiBot.connect(tokenCreator).setActive(
+          tokenAddress,
+          false
+        );
+        expect(await antiBot.isActive(tokenAddress)).to.be.false;
         
       });
+      /*
       it("Should get the token info", async function () {
         const options:Options = {
           maxAmountPerTrade: 100n,
@@ -353,8 +421,7 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
         expect(tokenInfo[4]).to.be.equal(salt);
         expect(tokenInfo[5]).to.be.equal(true);
       });
-
-      it.only("Should update the token on Antibot and get the token info", async function () {
+      it("Should update the token on Antibot and get the token info", async function () {
         const options:Options = {
           maxAmountPerTrade: 100n,
           maxAmountTotal: 1000n,
@@ -419,5 +486,6 @@ describe.only("Use The Router with AntiBot and AntiWhale and Pay", function () {
         );
         expect(await antiBot.isActive(tokenAddress)).to.be.false;
       });
+      */
     });
 });

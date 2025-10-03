@@ -84,7 +84,6 @@ interface IRouter {
   ) external view returns (address, IIndexer.Contract[] memory);
   /// @dev This function is used to get the anti bot info
   /// @param _projectId bytes32 projectId
-  /// @param tokenContract address of the token contract
   /// @param distribute bool distribute token
   /// @param _tokenFactoryServiceId bytes32 tokenFactoryServiceId
   /// @param _antiBotServiceId bytes32 antiBotServiceId
@@ -92,16 +91,31 @@ interface IRouter {
   /// @param TokenOptions IERC20Tokenfactory.TokenOptions memory
   /// @param _setAntiBot bool setAntiBot
   /// @param _antiWhaleOptions bool IERC20AntiWhale.Options memory
-  function createToken(
+  function createTokenBundle(
       bytes32 _projectId,
-      address tokenContract,
       bool distribute,
+      uint256 supply,
+      address owner,
       string memory _tokenFactoryServiceId,
       string memory _antiBotServiceId,
       string memory _antWhaleServiceId,
       IERC20Tokenfactory.TokenOptions memory TokenOptions,
       bool _setAntiBot,
       IERC20AntiWhale.Options memory _antiWhaleOptions
+  ) external payable;
+  function createToken (
+    bytes32 _projectId,
+    bool distribute,
+    uint256 supply,
+    address tokenAddress,
+    address owner,
+    string memory _tokenFactoryServiceId,
+    IERC20Tokenfactory.TokenOptions memory TokenOptions
+  ) external payable;
+  function setAntiBotDelegated(
+    bytes32 _projectId,
+    address _tokenAddress,
+    address _antiBotAddress
   ) external payable;
   /// @dev Creates a pool and handles all the settings
   /// @param _proyectId bytes32 proyectId
@@ -111,6 +125,7 @@ interface IRouter {
   /// @param poolInfo PoolInfo memory
   /// @param nativeToken bool nativeToken
   /// @param _router address router
+  /*
   function createPool(
     bytes32 _proyectId,
     string memory _poolFactoryServiceId,
@@ -120,14 +135,19 @@ interface IRouter {
     bool nativeToken,
     address _router
   ) external payable;
+  */
   /// @dev This function is used to set the anti bot
   /// @param _antiBot AntiBotInfo memory
+  /*
   function AntiBot(
     AntiBotInfo memory _antiBot
   ) external payable;
+  */
   /// @dev This function is used to set the anti whale
   /// @param _antiWhale AntiWhaleInfo memory
+  /*
   function AntiWhale(
     AntiWhaleInfo memory _antiWhale
   ) external payable;
+  */
 }
